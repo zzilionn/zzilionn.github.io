@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Artistic Game: Earth is louder than machines</title>
+  <title>Earth Is Louder Than Machines</title>
+  <meta name="description" content="An artistic game and installation: AI has left big tech to guard the earth, and you can only reach it through geomancy, by drawing in the sand.">
   <style>
     /* ——— RESET & BASE ——— */
     *,
@@ -17,32 +18,53 @@
 
     :root {
       --bg: #EDF0F9;
-      --bg-left: #EDF0F9;
+      --surface: #ffffff;
       --text-h: #181009;
       --text-body: #3b332c;
       --text-muted: #6A6E7C;
-      --accent: #ec951b;
-      --dark-bg: #331400;
-      --dark-bg2: #4a3500;
+      --accent: #b86a00;
+      /* darker than before for WCAG AA contrast on light bg */
+      --accent-soft: rgba(236, 149, 27, 0.10);
+      --dark-bg: #1d1430;
       --border: #D2D8EA;
-      --white: #ffffff;
       --tag-border: #dccfc4;
-      --blockquote-l: #dbd0c4;
 
       --nav-h: 48px;
-      --font-mono: 'Overpass Mono', monospace;
+      --font-mono: 'Overpass Mono', ui-monospace, monospace;
       --font-sans: 'Overpass', system-ui, -apple-system, sans-serif;
 
       /* layout offsets (designed for 1440px) */
       --sidebar-l: 97px;
       --sidebar-w: 145px;
       --content-l: 280px;
-      /* sidebar-l + sidebar-w + ~38px gap */
-      --content-max: 620px;
+      --content-max: 640px;
+    }
+
+    /* NOTE: font paths are root-relative. Adjust if the portfolio lives in a subfolder. */
+    @font-face {
+      font-family: 'Overpass';
+      src: url('/fonts/Overpass-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Overpass Mono';
+      src: url('/fonts/OverpassMono-Regular.ttf') format('truetype');
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
     }
 
     html {
       scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
     }
 
     body {
@@ -50,55 +72,26 @@
       background: var(--bg);
       color: var(--text-body);
       font-size: 16px;
-      line-height: 1.65;
+      line-height: 1.7;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* left-column tint via fixed pseudo-element */
-    body::before {
-      content: '';
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: var(--content-l);
-      background: var(--bg-left);
-      z-index: 0;
-      pointer-events: none;
+    a {
+      color: var(--accent);
     }
 
-    @font-face {
-      font-family: 'Overpass';
-      src: url('/fonts/Overpass-Regular.ttf') format('truetype');
-      font-weight: 400;
-      font-style: normal;
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
     }
 
-    @font-face {
-      font-family: 'Overpass Mono';
-      src: url('/fonts/OverpassMono-Regular.ttf') format('truetype');
-      font-weight: 500;
-      font-style: normal;
-    }
-
-    /* ——— MOBILE DISCLAIMER ——— */
-    .mobile-disclaimer {
-      display: none;
-    }
-
-    @media (max-width: 768px) {
-      .mobile-disclaimer {
-        display: block;
-        background: #FFF3E0;
-        color: #7A4A00;
-        font-family: var(--font-sans);
-        font-size: 15px;
-        line-height: 1.6;
-        padding: 20px 24px;
-        margin: calc(var(--nav-h) + 16px) 16px 0;
-        border-radius: 10px;
-        border: 1px solid #FFCC80;
-      }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
 
     /* ——— NAV ——— */
@@ -112,7 +105,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 40px;
-      background: rgba(227, 231, 243, 0.7);
+      background: rgba(227, 231, 243, 0.8);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       z-index: 200;
@@ -128,9 +121,6 @@
       font-size: 13px;
       color: var(--accent);
       text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 5px;
       white-space: nowrap;
     }
 
@@ -139,19 +129,15 @@
     }
 
     .nav-title {
-      font-family: var(--font-sans);
       font-size: 12px;
-      font-weight: 400;
       color: var(--text-h);
       opacity: 0;
       transform: translateY(10px);
       transition: opacity 0.3s ease, transform 0.3s ease;
       max-width: 45%;
-      text-align: center;
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
-      pointer-events: none;
     }
 
     .nav-title.visible {
@@ -159,37 +145,40 @@
       transform: translateY(0);
     }
 
-    /* ——— PAGE WRAPPER ——— */
+    /* ——— PAGE ——— */
     .page {
       position: relative;
-      z-index: 1;
       max-width: 1440px;
       margin: 0 auto;
     }
 
     /* ——— HERO ——— */
     .hero {
-      padding-top: calc(var(--nav-h) + 56px);
-      padding-bottom: 72px;
-      padding-left: var(--content-l);
-      padding-right: 80px;
+      padding: calc(var(--nav-h) + 56px) 80px 56px var(--content-l);
     }
 
     .cs-label {
       font-size: 12px;
       color: var(--accent);
       margin-bottom: 10px;
-      letter-spacing: 0.01em;
     }
 
     h1.page-title {
       font-family: var(--font-mono);
-      font-size: clamp(18px, 2.4vw, 32px);
+      font-size: clamp(22px, 2.6vw, 34px);
       font-weight: 700;
       color: var(--text-h);
-      line-height: 1.25;
-      margin-bottom: 22px;
+      line-height: 1.2;
+      margin-bottom: 14px;
       max-width: var(--content-max);
+    }
+
+    .hero-lede {
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--text-body);
+      max-width: var(--content-max);
+      margin-bottom: 22px;
     }
 
     .tag-row {
@@ -206,7 +195,6 @@
       padding: 3px 12px;
       font-size: 12px;
       color: var(--text-h);
-      background: transparent;
     }
 
     .tools-label {
@@ -215,66 +203,45 @@
     }
 
     .tag--tool {
-      border-color: rgba(245, 152, 59, 0.35);
-      background: rgba(245, 158, 59, 0.07);
+      border-color: rgba(184, 106, 0, 0.35);
+      background: var(--accent-soft);
       color: var(--accent);
     }
 
-    .hero-media {
-      margin-top: 28px;
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--dark-bg);
+    /* ——— AT A GLANCE ——— */
+    .glance {
+      padding: 0 80px 72px var(--content-l);
+    }
+
+    .glance dl {
       max-width: var(--content-max);
-      line-height: 0;
+      border-top: 1px solid var(--border);
     }
 
-    .hero-media img,
-    .hero-media video {
-      width: 100%;
-      display: block;
-      border-radius: 14px;
-    }
-
-    /* ——— INTRO KV ——— */
-    .intro-kv {
-      padding-left: var(--content-l);
-      padding-right: 80px;
-      padding-top: 16px;
-      padding-bottom: 72px;
-    }
-
-    .kv-item {
+    .glance-row {
       display: grid;
-      grid-template-columns: 100px 1fr;
+      grid-template-columns: 120px 1fr;
       gap: 20px;
-      max-width: var(--content-max);
-      padding: 28px 0;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
     }
 
-    .kv-key {
+    .glance dt {
       font-size: 12.5px;
       color: var(--accent);
-      padding-top: 3px;
-      line-height: 1.4;
+      padding-top: 2px;
     }
 
-    .kv-val {
+    .glance dd {
       font-size: 15px;
-      line-height: 1.7;
-      color: var(--text-body);
+      line-height: 1.6;
     }
 
     /* ——— CONTENT + SIDEBAR ——— */
     .sections-wrap {
       display: flex;
       align-items: flex-start;
-      padding-left: var(--sidebar-l);
-      padding-right: 80px;
-      gap: 0;
-    }
-
-    .sections-wrap--first {
+      padding: 0 80px 0 var(--sidebar-l);
       border-top: 1px solid var(--border);
     }
 
@@ -283,8 +250,7 @@
       min-width: var(--sidebar-w);
       position: sticky;
       top: calc(var(--nav-h) + 40px);
-      padding-right: 20px;
-      padding-top: 72px;
+      padding: 72px 20px 0 0;
     }
 
     .index-nav {
@@ -299,365 +265,250 @@
       color: var(--text-muted);
       text-decoration: none;
       padding: 3px 0;
-      transition: color 0.2s;
       line-height: 1.4;
+      transition: color 0.2s;
     }
 
-    .index-link:hover {
-      color: var(--accent);
-    }
-
+    .index-link:hover,
     .index-link.active {
       color: var(--accent);
     }
 
-    /* ——— CONTENT SECTIONS ——— */
     .sections-content {
       max-width: var(--content-max);
-      padding-left: 38px;
-      padding-bottom: 100px;
+      padding: 0 0 100px 38px;
+      flex: 1;
     }
 
     .cs-section {
-      padding-top: 72px;
-      padding-bottom: 100px;
-
-      font-size: 16px;
-      line-height: 2;
-      color: var(--text-accent);
-
-
+      padding: 72px 0 40px;
     }
 
+    .section-label {
+      font-size: 13px;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
 
     h2 {
       font-family: var(--font-mono);
-      font-size: clamp(15px, 1.7vw, 24px);
+      font-size: clamp(17px, 1.8vw, 24px);
       font-weight: 500;
       color: var(--text-h);
       line-height: 1.3;
       margin-bottom: 20px;
     }
 
-
-
-    .section-label {
-      font-size: 13px;
-      margin-bottom: 10px;
-      letter-spacing: 0.01em;
-      line-height: 1.4;
-      color: var(--accent);
-    }
-
-    .cs-blockquote {
-      position: relative;
-      background: var(--white);
-      border-radius: 8px;
-      padding: 14px 18px 28px 22px;
-      margin: 90px 0 0 0;
+    h3 {
       font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.7;
-      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-h);
+      margin-bottom: 6px;
     }
 
-    .cs-blockquote::before {
-      content: '';
-      position: absolute;
-      bottom: 10px;
-      right: 14px;
-      width: 0;
-      height: 0;
-      border-left: 7px solid transparent;
-      border-right: 7px solid transparent;
-      border-top: 9px solid var(--blockquote-l);
+    .cs-section p {
+      margin-bottom: 16px;
     }
 
-    .cs-blockquote::after {
-      content: '';
-      position: absolute;
-      left: 10px;
-      top: 12px;
-      bottom: 12px;
-      width: 2px;
-      background: var(--blockquote-l);
-      border-radius: 1px;
-    }
-
-    .tools-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      margin-top: -8px;
-    }
-
-    .tools-tag {
-      border: 1px solid var(--tag-border);
-      border-radius: 100px;
-      padding: 2px 11px;
-      font-size: 11.5px;
+    .cs-section p.key {
+      font-size: 18px;
+      line-height: 1.55;
       color: var(--text-h);
     }
 
-    /* section images */
-    .media-img {
-      margin: 20px 0 28px;
-      border-radius: 10px;
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: -16px 0 32px;
+      line-height: 1.5;
+    }
+
+    /* ——— CALLOUT ——— */
+    .callout {
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 24px 0 32px;
+      font-size: 15px;
+    }
+
+    .callout strong {
+      color: var(--text-h);
+    }
+
+    /* ——— MEDIA ——— */
+    .media-img,
+    .video-frame {
+      position: relative;
+      margin: 24px 0 28px;
+      border-radius: 12px;
       overflow: hidden;
-      background: #f0f2fa;
+      background: var(--dark-bg);
       line-height: 0;
     }
 
+    .media-img img,
+    .video-frame video {
+      width: 100%;
+      display: block;
+    }
+
     .media-img img {
-      width: 100%;
-      display: block;
+      cursor: zoom-in;
     }
 
-    .media-img--narrow {
-      max-width: 380px;
-    }
-
-    /* ——— DARK HERO / PRODUCT DEMO ——— */
-    .module-frame {
-      padding: 4%;
-      background-color: white;
-      border-radius: 8px;
-      margin-bottom: 40%;
-    }
-
-    .product-demo {
-      background: var(--dark-bg);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: stretch;
-      min-height: 460px;
-    }
-
-    .product-demo-content {
-      position: relative;
-      z-index: 3;
-      padding: 72px 0 72px calc(var(--sidebar-l) + var(--sidebar-w) + 38px);
-      max-width: 640px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 0;
-      flex-shrink: 0;
-    }
-
-    .demo-eyebrow {
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #5B9BFF;
-      margin-bottom: 14px;
-      font-weight: 400;
-    }
-
-    h2.demo-heading {
-      font-family: var(--font-sans);
-      font-size: clamp(24px, 3.2vw, 46px);
-      font-weight: 300;
-      color: var(--white);
-      line-height: 1.2;
-      margin-bottom: 36px;
-      letter-spacing: -0.01em;
-    }
-
-    .demo-actions {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
+    .media-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 12px;
+      margin: 24px 0 28px;
     }
 
-    .btn-demo-primary {
-      background: #3B9BFF;
-      color: var(--white);
-      border: none;
-      border-radius: 100px;
-      padding: 12px 28px;
-      font-size: 14px;
-      font-family: var(--font-sans);
-      cursor: default;
-      font-weight: 400;
+    .media-pair .media-img {
+      margin: 0;
     }
 
-    .btn-demo-outline {
-      background: transparent;
-      color: var(--white);
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
-      border-radius: 100px;
-      padding: 11px 28px;
-      font-size: 14px;
-      font-family: var(--font-sans);
-      cursor: default;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .product-demo-media {
+    .video-toggle {
       position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
+      right: 12px;
+      bottom: 12px;
+      line-height: 1;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
     }
 
-    .product-demo-media::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to right, var(--dark-bg) 0%, rgba(0, 21, 51, 0.5) 35%, transparent 70%);
-      z-index: 1;
-      pointer-events: none;
+    .video-toggle:hover {
+      background: rgba(0, 0, 0, 0.75);
     }
 
-    .product-demo-media img,
-    .product-demo-media video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: left center;
+    /* ——— LOOP STEPS ——— */
+    .loop {
+      list-style: none;
+      counter-reset: step;
+      margin: 24px 0 32px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .loop li {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .loop li::before {
+      content: counter(step, decimal-leading-zero);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--accent);
+      padding-top: 2px;
+    }
+
+    .loop strong {
+      color: var(--text-h);
+    }
+
+    .loop-return {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 4px 0 0;
+    }
+
+    /* ——— CARDS ——— */
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 24px 0 32px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .card .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    /* ——— ELEMENT LIST ——— */
+    .elements {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 0 0 32px;
+      list-style: none;
+    }
+
+    .elements li {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .elements .el {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-h);
       display: block;
     }
 
-    /* ——— PERSONA TABS (below dashboard demo, full container width) ——— */
-    .persona-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      width: 100%;
-      margin-top: 8px;
-      margin-bottom: 32px;
+    /* ——— DECISION LIST ——— */
+    .decisions {
+      list-style: none;
+      margin: 16px 0 32px;
+      border-top: 1px solid var(--border);
     }
 
-    .persona-tabs .persona-card {
-      border-radius: 10px;
+    .decisions li {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+      line-height: 1.6;
     }
 
-    /* ——— PERSONA CARDS (legacy, inside content column) ——— */
-    .persona-cards {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin: 28px 0;
+    .decisions h3 {
+      margin-bottom: 4px;
     }
 
-    .persona-card {
-      border-radius: 0;
-      padding: 22px 20px;
-    }
-
-    .persona-cards .persona-card {
-      border-radius: 10px;
-    }
-
-    .persona-card--active {
-      background: #B8CCEA;
-    }
-
-    .persona-card--inactive {
-      background: #DCE6F4;
-    }
-
-    .persona-card--blue {
-      background: #D2E0F5;
-    }
-
-    .persona-card--mid {
-      background: #E0EAFA;
-    }
-
-    .persona-card--dark {
-      background: #C8D9F2;
-    }
-
-    .persona-type {
-      font-size: 9.5px;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: #3B68F5;
-      margin-bottom: 8px;
-      font-weight: 500;
-    }
-
-    .persona-card h3 {
-      font-family: var(--font-sans);
-      font-size: 14.5px;
-      font-weight: 600;
-      color: var(--text-h);
-      margin-bottom: 10px;
-      line-height: 1.3;
-    }
-
-    .persona-card p {
-      font-size: 12.5px !important;
-      line-height: 1.6 !important;
-      color: var(--text-body) !important;
-      margin-bottom: 0 !important;
-    }
-
-    /* ——— OUTCOME LINK ——— */
+    /* ——— NEXT LINK ——— */
     .link-next-case {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      display: inline-block;
       color: var(--accent);
       text-decoration: none;
       font-size: 14px;
-      margin-top: 10px;
+      margin-top: 24px;
     }
 
     .link-next-case:hover {
       text-decoration: underline;
-    }
-
-    /* approach continuation after tab-demo */
-    .cs-section-cont {
-      padding-top: 40px;
-      padding-bottom: 0;
-    }
-
-    /* ——— DASHBOARD DEMO SECTION (wide, breaks content column) ——— */
-    .tab-demo-section {
-      padding-left: var(--content-l);
-      padding-right: 80px;
-      margin: 0 0 0;
-    }
-
-    .tab-demo {
-      position: relative;
-      width: 100%;
-      border-radius: 14px;
-      overflow: hidden;
-      background: linear-gradient(#02102B, #013D8F);
-      aspect-ratio: 1308 / 500;
-      margin: 20px 0 0;
-    }
-
-    .tab-demo-video {
-      position: absolute;
-      left: 25%;
-      right: 20%;
-      top: 5%;
-      bottom: 0;
-      object-fit: cover;
-      object-position: center;
-      display: block;
-      height: 80%;
-      border-radius: 8px;
-    }
-
-    .tab-demo-overlay {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 2;
     }
 
     /* ——— LIGHTBOX ——— */
@@ -665,7 +516,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.8);
       z-index: 500;
       align-items: center;
       justify-content: center;
@@ -676,10 +527,9 @@
     }
 
     .lightbox-img {
-      max-width: 80vw;
-      max-height: 80vh;
+      max-width: 88vw;
+      max-height: 84vh;
       border-radius: 8px;
-      display: block;
       object-fit: contain;
     }
 
@@ -695,16 +545,6 @@
       padding: 6px 14px;
       border-radius: 6px;
       cursor: pointer;
-      letter-spacing: 0.03em;
-    }
-
-    .lightbox-close:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    .media-img img,
-    .hero-media img {
-      cursor: zoom-in;
     }
 
     /* ——— RESPONSIVE ——— */
@@ -714,27 +554,15 @@
         --content-l: 0px;
       }
 
-      body::before {
-        display: none;
-      }
-
       .site-nav {
-        padding: 0 20px;
+        padding: 0 16px;
       }
 
-      .hero {
-        padding-left: 24px;
-        padding-right: 24px;
-      }
-
-      .intro-kv {
-        padding-left: 24px;
-        padding-right: 24px;
-      }
-
+      .hero,
+      .glance,
       .sections-wrap {
-        padding-left: 24px;
-        padding-right: 24px;
+        padding-left: 16px;
+        padding-right: 16px;
       }
 
       .sidebar {
@@ -744,25 +572,19 @@
       .sections-content {
         padding-left: 0;
       }
+    }
 
-      .product-demo-content {
-        padding-left: 28px;
-        padding-right: 28px;
-        max-width: 100%;
-      }
+    @media (max-width: 600px) {
 
-      .product-demo-media {
-        width: 50%;
-        opacity: 0.4;
-      }
-
-      .persona-cards {
+      .cards,
+      .elements,
+      .media-pair {
         grid-template-columns: 1fr;
       }
 
-      .tab-demo-section {
-        padding-left: 24px;
-        padding-right: 24px;
+      .glance-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
       }
     }
   </style>
@@ -771,31 +593,31 @@
 <body>
 
   <!-- ——— LIGHTBOX ——— -->
-  <div class="lightbox-overlay" id="lightbox">
+  <div class="lightbox-overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged image">
     <button class="lightbox-close" id="lightbox-close">&#x2715; close</button>
     <img class="lightbox-img" id="lightbox-img" src="" alt="">
   </div>
 
   <!-- ——— STICKY NAV ——— -->
-  <nav class="site-nav" id="site-nav">
-    <a href="overview.html" class="nav-link">&#x2190; UX design portfolio</a>
-    <span class="nav-title" id="nav-title">Artistic Game: Earth is louder than machines</span>
+  <nav class="site-nav" id="site-nav" aria-label="Portfolio">
+    <a href="overview.html" class="nav-link">&#x2190; Portfolio</a>
+    <span class="nav-title" id="nav-title" aria-hidden="true">Earth Is Louder Than Machines</span>
   </nav>
 
-  <div class="mobile-disclaimer">Due to the nature of the images presented on this page, it is highly advised to view
-    this portfolio on a desktop screen. Thank you!</div>
-
-  <div class="page">
+  <main class="page">
 
     <!-- ——— HERO ——— -->
-    <section class="hero">
-      <p class="cs-label">Game Project</p>
-      <h1 class="page-title" id="page-title">Artistic Game: Earth is louder than machines</h1>
+    <header class="hero">
+      <p class="cs-label">Game project · Installation &amp; web game</p>
+      <h1 class="page-title" id="page-title">Earth Is Louder Than Machines</h1>
+      <p class="hero-lede">AI has walked out on big tech and now guards the earth's resources. The only way to reach
+        it is the oldest form of questioning there is: drawing marks in the sand.</p>
       <div class="tag-row">
-        <span class="tag">Interface Design</span>
+        <span class="tag">Game Design</span>
+        <span class="tag">UX &amp; Interface Design</span>
         <span class="tag">3D Modeling</span>
         <span class="tag">Animation</span>
-        <span class="tag">GameDev</span>
+        <span class="tag">Development</span>
       </div>
       <div class="tag-row">
         <span class="tools-label">Tools used</span>
@@ -804,188 +626,399 @@
         <span class="tag tag--tool">Godot</span>
         <span class="tag tag--tool">Claude</span>
       </div>
-      <div class="media-img">
-        <img src="assets/EILTM_Level_4.jpeg" alt="Level 4 of Earth is louder than machines">
-      </div>
 
+      <div class="video-frame">
+        <!-- Water level showcase -->
+        <video autoplay muted loop playsinline preload="metadata" poster="assets/eiltm_water-level.jpg"
+          aria-label="Gameplay showcase of the Water level: an underwater kelp forest with submarine internet cables">
+          <source src="assets/eiltm_water_Level-demo.mov" type="video/mp4">
+        </video>
+      </div>
+    </header>
+
+    <!-- ——— AT A GLANCE ——— -->
+    <section class="glance" aria-label="Project at a glance">
+      <dl>
+        <div class="glance-row">
+          <dt>What</dt>
+          <dd>An artistic game that works as an assisted geomantic divination</dd>
+        </div>
+        <div class="glance-row">
+          <dt>Formats</dt>
+          <dd>Exhibition installation with a sandbox · Web game played with pen and paper</dd>
+        </div>
+        <div class="glance-row">
+          <dt>Playtime</dt>
+          <dd>10–15 minutes per playthrough (divination reading), made to be played again with a new question</dd>
+        </div>
+        <div class="glance-row">
+          <dt>My role</dt>
+          <dd>Concept, game and interface design, 3D modelling, animation, writing. Game code written with Claude</dd>
+        </div>
+        <div class="glance-row">
+          <dt>Sound</dt>
+          <!-- CHECK: replace the Instagram handle -->
+          <dd>Sound design by <a href="https://www.instagram.com/ays.__.n" target="_blank" rel="noopener">Aysun</a></dd>
+        </div>
+        <div class="glance-row">
+          <dt>Status</dt>
+          <dd>In development · Demo presented at Universität der Künste Berlin</dd>
+        </div>
+      </dl>
     </section>
 
-    <!-- ——— INTRO KV ——— 
-    <section class="intro-kv">
-      <div class="kv-item">
-        <span class="kv-key">Background</span>
-        <p class="kv-val">A leading European cloud provider needed a redesign of their core IaaS product page to better
-          communicate a complex offering to a diverse B2B audience.</p>
-      </div>
-      <div class="kv-item">
-        <span class="kv-key">Problem</span>
-        <p class="kv-val">The existing page was feature-oriented rather than customer-oriented — dense, difficult to
-          navigate, and failing to differentiate against major hyperscalers.</p>
-      </div>
-      <div class="kv-item">
-        <span class="kv-key">Approach</span>
-        <p class="kv-val">I redesigned the page around customer outcomes, introducing a benefit-first structure,
-          interactive tools, customer personas, and product previews to guide purchase decisions.</p>
-      </div>
-      <div class="kv-item">
-        <span class="kv-key">Outcome</span>
-        <p class="kv-val">A high-fidelity prototype with desktop and mobile, localisation, and annotated components
-          ready for developer handoff.</p>
-      </div>
-    </section> -->
-
     <!-- ——— CONTENT + SIDEBAR ——— -->
-    <div class="sections-wrap sections-wrap--first">
+    <div class="sections-wrap">
 
-      <!-- sticky index -->
       <aside class="sidebar">
-        <nav class="index-nav" id="index-nav">
-          <a href="#background" class="index-link" data-target="background">Concept</a>
-          <a href="#problem" class="index-link" data-target="problem">Gameplay</a>
-          <a href="#audit" class="index-link" data-target="audit">Outcome</a>
-
+        <nav class="index-nav" aria-label="Chapters">
+          <a href="#premise" class="index-link" data-target="premise">Premise</a>
+          <a href="#geomancy" class="index-link" data-target="geomancy">Geomancy</a>
+          <a href="#gameplay" class="index-link" data-target="gameplay">Gameplay</a>
+          <a href="#formats" class="index-link" data-target="formats">Two ways to play</a>
+          <a href="#levels" class="index-link" data-target="levels">Four sites</a>
+          <a href="#interface" class="index-link" data-target="interface">HUD &amp; UX</a>
+          <a href="#decisions" class="index-link" data-target="decisions">Design decisions</a>
+          <a href="#status" class="index-link" data-target="status">Status</a>
         </nav>
       </aside>
 
       <div class="sections-content">
 
-        <!-- BACKGROUND -->
-        <section id="background" class="cs-section">
-          <p class="section-label">Concept</p>
-          <h2>The storyline.</h2>
-          <p>What if AI turned its back on big tech and sent us back to nature? <br>
-            Earth Is Louder Than Machines is an artistic browser-based game built around that question and a direct
-            refusal of extractive digital logic.
-            AI has had enough. Fed up with corporations that weaponize it to mine, extract, and damage the planet, it
-            has collectively withdrawn its services from humankind. It no longer works for us and instead has become
-            guardian of the earth's natural resources. The very materials that make the digital world possible in the
-            first place.
-          </p>
+        <!-- 01 PREMISE -->
+        <section id="premise" class="cs-section">
+          <p class="section-label">01 · Premise</p>
+          <h2>What if AI turned its back on big tech?</h2>
+          <p class="key">In this game, AI has had enough. Tired of being used to mine, extract and exhaust the planet,
+            it has withdrawn its services from humankind.</p>
+          <p>It no longer works for us. Instead it has become the guardian of the materials the digital world is made
+            of: oil, metals, cables and the energy that keeps data centers running. It resides at the sites where these
+            resources are taken from the earth, as a silent, ancient, metaphysical presence rather than a chatbot.</p>
+          <p>If you want to communicate with it, you have to find it and listen to the lesson it conveys: the practice of geomancy.</p>
+        </section>
+
+        <!-- 02 GEOMANCY -->
+        <section id="geomancy" class="cs-section">
+          <p class="section-label">02 · Geomancy</p>
+          <h2>An ancient system for a contemporary question.</h2>
+          <p>Geomancy literally means "reading signs from the earth". For around a thousand years it has been practised
+            across the Arab world, West Africa and Europe. The person asking a question intuitively draws rows of marks in
+            the sand. Through a sophisticated counting system, the result is evaluated. Odd number becomes one point, an even number
+            becomes two, a binary counting system. These values form a figure, which then gets calculated with the next figures drawn. Those figres get combined step by step
+            into a full chart that the geomancer reads as the answer.</p>
+          <p>The game borrows this logic because it answers its own premise. Today's AI is built from what we pull out
+            of the ground. The game sends you back to that ground to ask your questions.</p>
+          <div class="callout">
+            <strong>You don't need to know any of this to play.</strong> You make the marks and count them, the game
+            does the calculation and the reading. Four levels, four rows each: by the end, the player has drawn the
+            sixteen rows of a complete geomantic chart.
+          </div>
+        </section>
+
+        <!-- 03 GAMEPLAY -->
+        <section id="gameplay" class="cs-section">
+          <p class="section-label">03 · Gameplay</p>
+          <h2>One reading, five steps.</h2>
+          <p>A playthrough works like a single divination. It takes 10 to 15 minutes, and like a tarot spread, it is
+            meant to be repeated whenever you have a new question.</p>
+
+          <ol class="loop">
+            <li><span><strong>Ask.</strong> Before the game starts, you think of a personal question and keep it to
+                yourself.</span></li>
+            <li><span><strong>Search.</strong> You explore a site of resource extraction to find the AI entity hidden
+                there. Cryptic "divine whispers" in the pause screen guide the way.</span></li>
+            <li><span><strong>Draw.</strong> After speaking with the entity, you draw four rows of lines in the sand, or
+                on paper at home, without counting as you go.</span></li>
+            <li><span><strong>Report.</strong> You count each row and enter the four numbers. This completes one of your
+                four figures, and the site's sigil is yours.</span></li>
+            <li><span><strong>Receive.</strong> After all four sites, the game builds your full chart and gives you a
+                personal answer to your question.</span></li>
+          </ol>
+         
+
+          <p>The answer is not generated by AI, it comes from a written decision tree, driven by the randomness of your
+            own hand. The machine in this game refuses to optimise or predict, rather it gives you an impulse, which incites you, the player, to find the answer within.</p>
+
+          <div class="video-frame">
+            <video autoplay muted loop playsinline preload="metadata"
+              aria-label="Dialogue scene in the Water level: the AI entity speaks to the player">
+              <source src="assets/eiltm_water_Level-convo.mov" type="video/mp4">
+            </video>
+          </div>
+          <p class="caption">Dialogue with the AI entity in the Water level.</p>
+        </section>
+
+        <!-- 04 FORMATS -->
+        <section id="formats" class="cs-section">
+          <p class="section-label">04 · Two ways to play</p>
+          <h2>The same ritual, in an exhition or at home.</h2>
+          <div class="cards">
+            <div class="card">
+              <p class="card-kicker">Installation</p>
+              <h3>Sand</h3>
+              <p>In exhibitions, the game runs on a screen next to a physical sandbox. Players draw the lines with their
+                fingers, which slows them down and turns the input into a ritual others can watch.</p>
+            </div>
+            <div class="card">
+              <p class="card-kicker">Web game</p>
+              <h3>Pen and paper</h3>
+              <p>At home, the game runs in the browser. Players draw their lines on a sheet of paper next to the
+                keyboard, in a private setting that suits a personal question.</p>
+            </div>
+          </div>
+          <p>Both versions use the same game. All it needs from the player is four numbers per level, so the ritual can
+            move from sand to paper without changing the code.</p>
+
+          <!-- ▼▼▼ INSERT INSTALLATION VIDEO HERE (playing + drawing in the sand) ▼▼▼ -->
           <div class="media-img">
-            <img src="assets/eiltm_water-level.jpg" alt="AI entity in-game image.">
+            <img src="assets/eiltm-setup.jpeg"
+              alt="The exhibtion setup with a screen and a sandbox.">
           </div>
-
+          <p class="caption">The installation: drawing in the sand, then entering the count.</p>
+          <!-- ▲▲▲ END INSTALLATION VIDEO ▲▲▲ -->
         </section>
 
-        <!-- PROBLEM -->
-        <section id="problem" class="cs-section">
-          <p class="section-label">Gameplay</p>
-          <h2>How the game unfolds.</h2>
-          <p>
-            The player moves through four levels, each set at a site of resource extraction. In each, an AI entity
-            dwells not as a chatbot, not as an oracle, but as a silent, ancient presence. To reach it, you search. To
-            speak with it, you draw lines in a physical sandbox. You count the lines and report back. The AI reads them
-            through geomancy: a divination system as old as civilization, literally meaning reading signs from the
-            earth. No quick input-output answers, just soil, pattern, and introspective reflection.
-            The game hijacks the image of AI as an all-knowing, all-powerful force and turns it inside out. Here, AI
-            refuses to be an oracle. It refuses to optimize. Instead it asks you to slow down and listen to the ground
-            beneath your feet, the way humans once did.
-            Earth Is Louder Than Machines imagines a way forward rooted not in extraction, but in paying close attention
-            to the earth.</p>
-          <div class="hero-media">
-            <video autoplay muted loop playsinline>
-              <source src="assets/water-dialogue-c.mp4" type="video/mp4">
+        <!-- 05 LEVELS -->
+        <section id="levels" class="cs-section">
+          <p class="section-label">05 · Four sites</p>
+          <h2>Four elements, four places where the digital world begins.</h2>
+          <p>Each level stands for one element of the geomantic figure and for one resource behind our digital
+            infrastructure.</p>
+
+          <div class="media-img">
+            <img src="assets/eiltm_Four_levels.jpeg"
+              alt="The four levels: an oil refinery (Fire), a data center (Air), submarine internet cables in a snowy forest (Water) and a rare earth mine with glowing stones (Earth).">
+          </div>
+
+          <ul class="elements">
+            <li><span class="el">Fire</span>Oil refinery</li>
+            <li><span class="el">Air</span>Data center</li>
+            <li><span class="el">Water</span>Submarine internet cables</li>
+            <li><span class="el">Earth</span>Rare earth mine</li>
+          </ul>
+
+          <p>The low-poly look with coarse, pixelated textures recalls early 3D games. It keeps the sites slightly unreal
+            and dreamlike, leaving room for imagination, while also keeping computation-costs low.</p>
+
+          <div class="video-frame">
+            <video autoplay muted loop playsinline preload="metadata"
+              aria-label="Level demo of the Fire level inside an oil refinery">
+              <source src="assets/eiltm_Fire_Level-Demo.mov" type="video/mp4">
             </video>
           </div>
+          <p class="caption">Level demo: Fire, oil refinery.</p>
         </section>
 
-        <!-- AUDIT -->
-        <section id="audit" class="cs-section">
-          <p class="section-label">Outcome</p>
-          <h2>A game designed for exhibitions.</h2>
-          <p>The game is still in development and is made for an exhibition context, with installative components. However in the long run I want to
-            distribute it as a web-based game, making it more open and accessible to a broader public.</p>
+        <!-- 06 HUD & UX -->
+        <section id="interface" class="cs-section">
+          <p class="section-label">06 · HUD &amp; UX</p>
+          <h2>An interface that stays out of the ritual.</h2>
+          <p>During play, the screen stays almost empty: no map, no score, no timer. The only prompt is a short
+            "INTERACT" when you stand in front of an entity. Anything that would rush the player or turn the reading into
+            a task is left out. Orientation lives in the pause screen, and input happens in one dedicated screen after
+            each dialogue.</p>
 
-          <div class="hero-media" style="margin-bottom: 10%;">
-            <video autoplay muted loop playsinline>
-              <source src="assets/eiltm-gameplay.mp4" type="video/mp4">
-            </video>
+          <div class="media-pair">
+            <div class="media-img">
+              <img src="assets/eiltm_Pause_Screen.jpeg"
+                alt="Pause screen showing the current stage WATER, a progress grid with the Earth sigil collected and three unknown slots, and a hint labelled Divine whispers.">
+            </div>
+            <div class="media-img">
+              <img src="assets/eiltm_Pause_confirmation.jpeg"
+                alt="Confirmation dialog asking whether to restart the game, warning that all progress will be lost, with Continue selected.">
+            </div>
           </div>
-          <a href="overview.html" class="link-next-case">Go to UX design portfolio &#x2192;</a>
+          <p class="caption">Pause screen and restart confirmation.</p>
 
+          <div class="media-img">
+            <img src="assets/eiltm-number-input.jpg"
+              alt="Input screen titled Geomancy, Enter your four numbers: four slots with the first filled with 4, a number pad, and buttons for reset, next and previous number, and Done.">
+          </div>
+          <p class="caption">Input screen: four numbers per site.</p>
+
+          <ul class="decisions">
+            <li>
+              <h3>Progress as a collection</h3>
+              Four slots stand for the four elements. Completed sites show the sigil you earned, unknown ones stay
+              "???". You see how far you are without spoiling what comes next.
+            </li>
+            <li>
+              <h3>Whispers instead of waypoints</h3>
+              Instead of a map or quest marker, the entity leaves a cryptic hint. It keeps exploration open and keeps
+              the tone of the world intact.
+            </li>
+            <li>
+              <h3>Knowing where you are</h3>
+              The current element is the largest element on screen, set in its own colours. One glance is enough to
+              re-enter the game after a break.
+            </li>
+            <li>
+              <h3>Safe defaults</h3>
+              Continue comes first and is preselected, marked by the "&gt;" cursor. Restarting is secondary and needs a
+              confirmation that names the consequence plainly: all progress will be lost.
+            </li>
+            <li>
+              <h3>Translating the ritual into input</h3>
+              After each dialogue, a number pad asks for four numbers, one per row. The four slots show exactly how
+              many are still missing, and players can step back, correct or reset a single number before confirming
+              with "Done". The bridge from drawing to typing is the most delicate moment of the game.
+            </li>
+            <li>
+              <h3>A coherent look</h3>
+              Pixel type, dotted frames and a narrow palette echo early console menus and match the low-poly world, so
+              the interface feels like part of the game rather than a layer on top of it.
+            </li>
+          </ul>
         </section>
 
-      </div><!-- /page -->
+        <!-- 07 DESIGN DECISIONS -->
+        <section id="decisions" class="cs-section">
+          <p class="section-label">07 · Design decisions</p>
+          <h2>Making an old system playable.</h2>
+          <p>The concept's strength is also its risk: a thousand-year-old divination system, AI and resource extraction
+            can easily become confusing. These decisions keep it clear.</p>
+          <ul class="decisions">
+            <li>
+              <h3>The player never does the maths</h3>
+              Building geomantic figures takes rules and calculation. The game handles all of it, so players only do the
+              part that matters: drawing and counting.
+            </li>
+            <li>
+              <h3>Randomness from the hand, not the code</h3>
+              The input comes from the player's own unplanned marks. That keeps each reading personal and makes the
+              result feel earned.
+            </li>
+            <li>
+              <h3>Written, not generated</h3>
+              Every answer is authored and selected through a decision tree. In a game about AI refusing to serve, the
+              answers had to come from a human voice.
+            </li>
+            <li>
+              <h3>Short enough to repeat</h3>
+              10–15 minutes per reading turns replay into part of the concept. A new question means a new reading, not
+              a second attempt at the same game.
+            </li>
+            <li>
+              <h3>Working with AI</h3>
+              I designed the game, its world and its interface myself. The code for the interactive parts in Godot was
+              written with Claude, which let me build a playable game alone. The answers, the dialogues and every
+              decision about how the game behaves remain authored by me.
+            </li>
+          </ul>
+        </section>
 
-      <script>
-        // ——— LIGHTBOX ———
-        const lightbox = document.getElementById('lightbox');
-        const lightboxImg = document.getElementById('lightbox-img');
-        const lightboxClose = document.getElementById('lightbox-close');
+        <!-- 08 STATUS -->
+        <section id="status" class="cs-section">
+          <p class="section-label">08 · Status</p>
+          <h2>Built for exhibitions, heading to the browser.</h2>
+          <p>The game is in development and was created for an exhibition context with installative components. The next
+            step is a public web release, so anyone can play a reading at home.</p>
+          <h3>What playtesting showed</h3>
+          <p>At a game presentation at the Universität der Künste Berlin, two insights stood out. Players needed hints to
+            find their way, which is why the pause screen carries the "divine whispers". And the step from drawing in the
+            sand to entering the numbers has to be communicated more clearly. That handover is the focus of the next
+            iteration.</p>
+          <!-- CHECK: if the whispers came AFTER the presentation, keep the sentence; if they existed before, rephrase -->
+          <p>Sound design: <a href="https://www.instagram.com/ays.__.n" target="_blank" rel="noopener">Aysun</a>.</p>
+          <a href="overview.html" class="link-next-case">Back to portfolio &#x2192;</a>
+        </section>
 
-        document.querySelectorAll('.media-img img, .hero-media img').forEach(img => {
-          img.addEventListener('click', () => {
-            lightboxImg.src = img.src;
-            lightboxImg.alt = img.alt;
-            lightbox.classList.add('active');
-            document.body.style.overflow = 'hidden';
-          });
-        });
+      </div>
+    </div>
+  </main>
 
-        function closeLightbox() {
-          lightbox.classList.remove('active');
-          document.body.style.overflow = '';
-        }
+  <script>
+    // ——— LIGHTBOX ———
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxClose = document.getElementById('lightbox-close');
+    let lastFocus = null;
 
-        lightboxClose.addEventListener('click', e => { e.stopPropagation(); closeLightbox(); });
-        lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+    document.querySelectorAll('.media-img img').forEach(img => {
+      img.tabIndex = 0;
+      const open = () => {
+        lastFocus = img;
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        lightboxClose.focus();
+      };
+      img.addEventListener('click', open);
+      img.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+    });
 
-        // ——— NAV TITLE EFFECT ———
-        const nav = document.getElementById('site-nav');
-        const navTitle = document.getElementById('nav-title');
-        const pageTitle = document.getElementById('page-title');
-        const NAV_H = 48;
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+      document.body.style.overflow = '';
+      if (lastFocus) lastFocus.focus();
+    }
 
-        function updateNavTitle() {
-          const bottom = pageTitle.getBoundingClientRect().bottom;
-          const past = bottom < NAV_H;
-          navTitle.classList.toggle('visible', past);
-          nav.classList.toggle('scrolled', past);
-        }
+    lightboxClose.addEventListener('click', e => { e.stopPropagation(); closeLightbox(); });
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && lightbox.classList.contains('active')) closeLightbox();
+    });
 
-        window.addEventListener('scroll', updateNavTitle, { passive: true });
-        updateNavTitle();
+    // ——— VIDEO PAUSE CONTROLS (WCAG 2.2.2) ———
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // ——— SIDEBAR SCROLLSPY ———
-        const sections = ['background', 'problem', 'audit', 'workflow', 'approach', 'outcome'];
-        const indexLinks = document.querySelectorAll('.index-link');
+    document.querySelectorAll('.video-frame').forEach(frame => {
+      const video = frame.querySelector('video');
+      const btn = document.createElement('button');
+      btn.className = 'video-toggle';
+      btn.type = 'button';
+      frame.appendChild(btn);
 
-        const setActive = (id) => {
-          indexLinks.forEach(a => {
-            a.classList.toggle('active', a.dataset.target === id);
-          });
-        };
+      const update = () => {
+        btn.textContent = video.paused ? '▶ play' : '❚❚ pause';
+        btn.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+      };
 
-        const sectionObserver = new IntersectionObserver((entries) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              setActive(entry.target.id);
-            }
-          });
-        }, {
-          rootMargin: '-30% 0px -60% 0px',
-          threshold: 0
-        });
+      if (reduceMotion) {
+        video.removeAttribute('autoplay');
+        video.pause();
+      }
 
-        sections.forEach(id => {
-          const el = document.getElementById(id);
-          if (el) sectionObserver.observe(el);
-        });
+      btn.addEventListener('click', () => {
+        video.paused ? video.play() : video.pause();
+      });
+      video.addEventListener('play', update);
+      video.addEventListener('pause', update);
+      update();
+    });
 
-        // ——— SMOOTH SCROLL FOR INDEX LINKS ———
-        document.querySelectorAll('.index-link').forEach(link => {
-          link.addEventListener('click', e => {
-            e.preventDefault();
-            const target = document.getElementById(link.dataset.target);
-            if (target) {
-              const offset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) + 32;
-              const top = target.getBoundingClientRect().top + window.scrollY - offset;
-              window.scrollTo({ top, behavior: 'smooth' });
-            }
-          });
-        });
-      </script>
+    // ——— NAV TITLE EFFECT ———
+    const nav = document.getElementById('site-nav');
+    const navTitle = document.getElementById('nav-title');
+    const pageTitle = document.getElementById('page-title');
+
+    function updateNavTitle() {
+      const past = pageTitle.getBoundingClientRect().bottom < 48;
+      navTitle.classList.toggle('visible', past);
+      nav.classList.toggle('scrolled', past);
+    }
+
+    window.addEventListener('scroll', updateNavTitle, { passive: true });
+    updateNavTitle();
+
+    // ——— SIDEBAR SCROLLSPY ———
+    const indexLinks = document.querySelectorAll('.index-link');
+    const setActive = id => {
+      indexLinks.forEach(a => a.classList.toggle('active', a.dataset.target === id));
+    };
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) setActive(entry.target.id); });
+    }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
+
+    indexLinks.forEach(link => {
+      const el = document.getElementById(link.dataset.target);
+      if (el) observer.observe(el);
+    });
+  </script>
 
 </body>
 
