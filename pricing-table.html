@@ -4,821 +4,226 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Domain Pricing Table Redesign for a Cloud Computing Service</title>
-  <style>
-    /* ——— RESET & BASE ——— */
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    :root {
-      --bg: #EDF0F9;
-      --bg-left: #EDF0F9;
-      --text-h: #090C18;
-      --text-body: #2C2F3B;
-      --text-muted: #6A6E7C;
-      --accent: #3B68F5;
-      --dark-bg: #001533;
-      --dark-bg2: #00214A;
-      --border: #D2D8EA;
-      --white: #ffffff;
-      --tag-border: #C4CBDC;
-      --blockquote-l: #C4C9DB;
-      --nav-h: 48px;
-      --font-mono: 'Overpass Mono', monospace;
-      --font-sans: 'Overpass', system-ui, -apple-system, sans-serif;
-      --sidebar-l: 97px;
-      --sidebar-w: 145px;
-      --content-l: 280px;
-      --content-max: 620px;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--text-body);
-      font-size: 16px;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body::before {
-      content: '';
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: var(--content-l);
-      background: var(--bg-left);
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    @font-face {
-      font-family: 'Overpass';
-      src: url('/fonts/Overpass-Regular.ttf') format('truetype');
-      font-weight: 400;
-      font-style: normal;
-    }
-
-    @font-face {
-      font-family: 'Overpass Mono';
-      src: url('/fonts/OverpassMono-Regular.ttf') format('truetype');
-      font-weight: 500;
-      font-style: normal;
-    }
-
-    /* ——— MOBILE DISCLAIMER ——— */
-    .mobile-disclaimer {
-      display: none;
-    }
-
-    @media (max-width: 768px) {
-      .mobile-disclaimer {
-        display: block;
-        background: #FFF3E0;
-        color: #7A4A00;
-        font-family: var(--font-sans);
-        font-size: 15px;
-        line-height: 1.6;
-        padding: 20px 24px;
-        margin: calc(var(--nav-h) + 16px) 16px 0;
-        border-radius: 10px;
-        border: 1px solid #FFCC80;
-      }
-    }
-
-    /* ——— NAV ——— */
-    .site-nav {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: var(--nav-h);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 40px;
-      background: rgba(227, 231, 243, 0.7);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      z-index: 200;
-      border-bottom: 1px solid transparent;
-      transition: border-color 0.3s;
-    }
-
-    .site-nav.scrolled {
-      border-bottom-color: var(--border);
-    }
-
-    .nav-link {
-      font-size: 13px;
-      color: var(--accent);
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
-
-    .nav-link:hover {
-      text-decoration: underline;
-    }
-
-    .nav-title {
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 400;
-      color: var(--text-h);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.3s ease, transform 0.3s ease;
-      max-width: 45%;
-      text-align: center;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      pointer-events: none;
-    }
-
-    .nav-title.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* ——— PAGE WRAPPER ——— */
-    .page {
-      position: relative;
-      z-index: 1;
-      max-width: 1440px;
-      margin: 0 auto;
-    }
-
-    /* ——— HERO ——— */
-    .hero {
-      padding-top: calc(var(--nav-h) + 56px);
-      padding-bottom: 72px;
-      padding-left: var(--content-l);
-      padding-right: 80px;
-    }
-
-    .cs-label {
-      font-size: 12px;
-      color: var(--accent);
-      margin-bottom: 10px;
-      letter-spacing: 0.01em;
-    }
-
-    h1.page-title {
-      font-family: var(--font-mono);
-      font-size: clamp(18px, 2.4vw, 32px);
-      font-weight: 700;
-      color: var(--text-h);
-      line-height: 1.25;
-      margin-bottom: 22px;
-      max-width: var(--content-max);
-    }
-
-    .tag-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .tag {
-      border: 1px solid var(--tag-border);
-      border-radius: 100px;
-      padding: 3px 12px;
-      font-size: 12px;
-      color: var(--text-h);
-      background: transparent;
-    }
-
-    .tag--tool {
-      border-color: rgba(59, 104, 245, 0.35);
-      background: rgba(59, 104, 245, 0.07);
-      color: var(--accent);
-    }
-
-    .tools-label {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .hero-media {
-      margin-top: 28px;
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--dark-bg);
-      max-width: var(--content-max);
-      line-height: 0;
-    }
-
-    .hero-media img,
-    .hero-media video {
-      width: 100%;
-      display: block;
-      border-radius: 14px;
-    }
-
-    /* ——— INTRO KV ——— */
-    .intro-kv {
-      padding-left: var(--content-l);
-      padding-right: 80px;
-      padding-top: 16px;
-      padding-bottom: 72px;
-    }
-
-    .kv-item {
-      display: grid;
-      grid-template-columns: 100px 1fr;
-      gap: 20px;
-      max-width: var(--content-max);
-      padding: 28px 0;
-    }
-
-    .kv-key {
-      font-size: 12.5px;
-      color: var(--accent);
-      padding-top: 3px;
-      line-height: 1.4;
-    }
-
-    .kv-val {
-      font-size: 15px;
-      line-height: 1.7;
-      color: var(--text-body);
-    }
-
-    /* ——— CONTENT + SIDEBAR ——— */
-    .sections-wrap {
-      display: flex;
-      align-items: flex-start;
-      padding-left: var(--sidebar-l);
-      padding-right: 80px;
-      gap: 0;
-    }
-
-    .sections-wrap--first {
-      border-top: 1px solid var(--border);
-    }
-
-    .sidebar {
-      width: var(--sidebar-w);
-      min-width: var(--sidebar-w);
-      position: sticky;
-      top: calc(var(--nav-h) + 40px);
-      padding-right: 20px;
-      padding-top: 72px;
-    }
-
-    .index-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .index-link {
-      display: block;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      text-decoration: none;
-      padding: 3px 0;
-      transition: color 0.2s;
-      line-height: 1.4;
-    }
-
-    .index-link:hover,
-    .index-link.active {
-      color: var(--accent);
-    }
-
-    /* ——— CONTENT SECTIONS ——— */
-    .sections-content {
-      max-width: var(--content-max);
-      padding-left: 38px;
-      padding-bottom: 100px;
-    }
-
-    .cs-section {
-      padding-top: 72px;
-      padding-bottom: 100px;
-      font-size: 16px;
-      line-height: 2;
-      color: var(--text-body);
-    }
-
-    h2 {
-      font-family: var(--font-mono);
-      font-size: clamp(15px, 1.7vw, 24px);
-      font-weight: 500;
-      color: var(--text-h);
-      line-height: 1.3;
-      margin-bottom: 20px;
-    }
-
-    .section-label {
-      font-size: 13px;
-      margin-bottom: 10px;
-      letter-spacing: 0.01em;
-      line-height: 1.4;
-      color: var(--accent);
-    }
-
-    /* ——— BLOCKQUOTE / CAPTION ——— */
-    .cs-blockquote {
-      position: relative;
-      background: var(--white);
-      border-radius: 8px;
-      padding: 14px 18px 28px 22px;
-      margin: 24px 0 0 0;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.7;
-      color: var(--text-muted);
-    }
-
-    .cs-blockquote::after {
-      content: '';
-      position: absolute;
-      left: 10px;
-      top: 12px;
-      bottom: 12px;
-      width: 2px;
-      background: var(--blockquote-l);
-      border-radius: 1px;
-    }
-
-    /* ——— COMMENT TAGS ——— */
-    .comment-tag {
-      display: table;
-      margin: 0 0 10px;
-      padding: 3px 12px;
-      border-radius: 100px;
-      border: 1px solid;
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 500;
-      line-height: 1.4;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .comment-tag--old {
-      color: #8F6A00;
-      background: rgba(255, 205, 60, 0.2);
-      border-color: rgba(255, 200, 40, 0.65);
-      box-shadow: 0 2px 8px rgba(255, 205, 60, 0.35);
-    }
-
-    .comment-tag--new {
-      color: #0A8A1E;
-      background: rgba(0, 220, 150, 0.2);
-      border-color: rgba(0, 200, 90, 0.6);
-      box-shadow: 0 2px 8px rgba(0, 220, 150, 0.4);
-    }
-
-    .tools-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      margin-top: -8px;
-    }
-
-    .tools-tag {
-      border: 1px solid var(--tag-border);
-      border-radius: 100px;
-      padding: 2px 11px;
-      font-size: 11.5px;
-      color: var(--text-h);
-    }
-
-    /* ——— IMAGES ——— */
-    .media-img,
-    .media-img-portrait {
-      margin: 20px 0 28px;
-      border-radius: 10px;
-      overflow: hidden;
-      line-height: 0;
-    }
-
-    .media-img img {
-      width: 100%;
-      display: block;
-    }
-
-    .media-img-portrait {
-      width: fit-content;
-      max-width: 100%;
-      isolation: isolate;
-      transform: translateZ(0);
-    }
-
-    .media-img-portrait img,
-    .media-img-portrait video {
-      height: 60vh;
-      width: auto;
-      max-width: 100%;
-      display: block;
-      border-radius: 10px;
-    }
-
-    .media-img--narrow {
-      max-width: 380px;
-    }
-
-    .media-img img,
-    .hero-media img {
-      cursor: zoom-in;
-    }
-
-    .media-wrap {
-      position: relative;
-      margin: 20px 0 28px;
-      border-radius: 10px;
-      overflow: hidden;
-      line-height: 0;
-    }
-
-    .media-wrap img {
-      width: 100%;
-      display: block;
-      cursor: zoom-in;
-    }
-
-    /* ——— NEXT CASE LINK ——— */
-
-    .link-next-case {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--accent);
-      text-decoration: none;
-      font-size: 14px;
-      margin-top: 10px;
-    }
-
-    .link-next-case:hover {
-      text-decoration: underline;
-    }
-
-    /* ——— LIGHTBOX ——— */
-    .lightbox-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      z-index: 500;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .lightbox-overlay.active {
-      display: flex;
-    }
-
-    .lightbox-img {
-      max-width: 80vw;
-      max-height: 80vh;
-      border-radius: 8px;
-      display: block;
-      object-fit: contain;
-    }
-
-    .lightbox-close {
-      position: fixed;
-      top: 24px;
-      right: 32px;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #fff;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 6px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      letter-spacing: 0.03em;
-    }
-
-    .lightbox-close:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    /* ——— RESPONSIVE ——— */
-    @media (max-width: 900px) {
-      :root {
-        --sidebar-l: 0px;
-        --content-l: 0px;
-      }
-
-      body::before {
-        display: none;
-      }
-
-      .site-nav {
-        padding: 0 20px;
-      }
-
-      .hero,
-      .intro-kv {
-        padding-left: 24px;
-        padding-right: 24px;
-      }
-
-      .sections-wrap {
-        padding-left: 24px;
-        padding-right: 24px;
-      }
-
-      .sidebar {
-        display: none;
-      }
-
-      .sections-content {
-        padding-left: 0;
-      }
-    }
-  </style>
+  <title>Domain Pricing Table Redesign – Philipp Dollinger</title>
+  <meta name="description" content="Case study: a mobile-first redesign of a domain pricing table. Eight columns cut to three, search and filters for hundreds of TLDs.">
+  <meta property="og:title" content="Domain Pricing Table: Making the First-Year Price Findable">
+  <meta property="og:description" content="Case study by Philipp Dollinger, UX designer and visual strategist.">
+  <meta property="og:image" content="assets/overview/thumb_tables.jpeg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
 </head>
 
-<body>
+<body class="theme-cloud">
 
-  <!-- ——— LIGHTBOX ——— -->
-  <div class="lightbox-overlay" id="lightbox">
-    <button class="lightbox-close" id="lightbox-close">&#x2715; close</button>
-    <img class="lightbox-img" id="lightbox-img" src="" alt="">
-  </div>
+  <a class="skip-link" href="#content">Skip to content</a>
 
-  <!-- ——— STICKY NAV ——— -->
-  <nav class="site-nav" id="site-nav">
-    <a href="overview.html" class="nav-link">&#x2190; overview</a>
-    <span class="nav-title" id="nav-title">Domain Pricing Table Redesign for a Cloud Computing Service</span>
-    <a href="bust-a-bustle.html" class="nav-link">next case study &#x2192;</a>
+  <nav class="site-nav" aria-label="Portfolio">
+    <a href="overview.html" class="nav-link">&#x2190; Portfolio</a>
+    <span class="nav-title" aria-hidden="true">Domain Pricing Table: Making the First-Year Price Findable</span>
+    <a href="bust-a-bustle.html" class="nav-link">Next: Bust-a-bustle &#x2192;</a>
   </nav>
 
-  <div class="page">
+  <main id="content">
 
     <!-- ——— HERO ——— -->
-    <section class="hero">
-      <p class="cs-label">Case Study</p>
-      <h1 class="page-title" id="page-title">Domain Pricing Table Redesign for a Cloud Computing Service</h1>
-      <div class="tag-row">
-        <span class="tag">Product Design</span>
-        <span class="tag">Information Architecture</span>
-        <span class="tag">Usability</span>
-      </div>
-      <div class="tag-row">
-        <span class="tools-label">Tools used</span>
-        <span class="tag tag--tool">Figma</span>
-      </div>
-      <div class="hero-media">
-        <img src="assets/table/title_image_tables.png" alt="Pricing table filter showcase">
-      </div>
+    <header class="hero cs-grid">
+      <h1>Domain Pricing Table: Making the First-Year Price Findable</h1>
+      <p class="lede">A mobile-first redesign of the domain pricing table for a European cloud provider, one of the
+        main conversion points of its domain business.</p>
+
+      <!-- Add "Role" and "Timeframe" here like on the compute page once you want to state them. -->
+      <dl class="facts">
+        <div><dt>Status</dt><dd>Implemented</dd></div>
+        <div><dt>Scope</dt><dd>Mobile and desktop, search and filters</dd></div>
+        <div><dt>Tools</dt><dd>Figma</dd></div>
+      </dl>
+
+      <ul class="tags" aria-label="Disciplines">
+        <li>Product Design</li>
+        <li>Information Architecture</li>
+        <li>Usability</li>
+      </ul>
+
+      <figure class="media hero-media">
+        <img src="assets/table/title_image_tables.png" data-zoom
+          alt="The redesigned pricing table with the filter sheet open on top of it.">
+      </figure>
+    </header>
+
+    <!-- ——— SUMMARY ——— -->
+    <section class="summary cs-grid" aria-label="Summary">
+      <dl>
+        <div class="summary-row">
+          <dt>Problem</dt>
+          <dd>Eight columns of jargon and no mobile support made it hard to find the one number that matters: the
+            price in the first year.</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Approach</dt>
+          <dd>Mobile first: three essential columns, edge-case fees moved out of the table, and search and filters
+            instead of scrolling through hundreds of rows.</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Outcome</dt>
+          <dd>A scannable, filterable table, now live. Scoped in two tiers so search could ship before the
+            filters.</dd>
+        </div>
+      </dl>
     </section>
 
-    <!-- ——— INTRO KV ——— -->
-    <section class="intro-kv">
-      <div class="kv-item">
-        <span class="kv-key">Background</span>
-        <p class="kv-val">A leading European cloud providers domain pricing page is a key conversion point — but user
-          complaints and weak usability signalled it wasn't doing its job.</p>
-      </div>
-      <div class="kv-item">
-        <span class="kv-key">Problem</span>
-        <p class="kv-val">Eight columns of jargon-heavy data with no mobile support made it nearly impossible to find
-          the one number that mattered: the first-year price.</p>
-      </div>
-      <div class="kv-item">
-        <span class="kv-key">Approach</span>
-        <p class="kv-val">Mobile-first redesign: stripped the table to three essential columns, moved repetitive data
-          out, and introduced search and filter to replace scrolling through hundreds of rows.</p>
-      </div>
-      <div class="kv-item">
-        <span class="kv-key">Outcome</span>
-        <p class="kv-val">A scannable, filterable pricing table ready for handoff — scoped in two tiers so the team
-          could ship search first and roll out filters incrementally.</p>
-      </div>
-    </section>
+    <!-- ——— BODY ——— -->
+    <div class="cs-grid cs-body">
 
-    <!-- ——— CONTENT + SIDEBAR ——— -->
-    <div class="sections-wrap sections-wrap--first">
+      <nav class="toc" aria-label="On this page">
+        <ul>
+          <li><a href="#context">Context</a></li>
+          <li><a href="#problem">Problem</a></li>
+          <li><a href="#audit">Audit</a></li>
+          <li><a href="#workflow">Workflow</a></li>
+          <li><a href="#approach">Approach</a></li>
+          <li><a href="#outcome">Outcome</a></li>
+        </ul>
+      </nav>
 
-      <aside class="sidebar">
-        <nav class="index-nav" id="index-nav">
-          <a href="#background" class="index-link" data-target="background">Background</a>
-          <a href="#problem" class="index-link" data-target="problem">Problem</a>
-          <a href="#audit" class="index-link" data-target="audit">Audit</a>
-          <a href="#workflow" class="index-link" data-target="workflow">Workflow</a>
-          <a href="#approach" class="index-link" data-target="approach">Approach</a>
-          <a href="#outcome" class="index-link" data-target="outcome">Outcome</a>
-        </nav>
-      </aside>
+      <section id="context" class="cs-section">
+        <h2>A table that does a lot of work.</h2>
+        <p>The domain pricing page sits where several funnels meet. It is linked from the main domain showroom and
+          from calls to action across the site, and many people land on it straight from a search engine.</p>
+        <p>It has to work for first-time buyers, for existing customers checking renewal costs and for visitors
+          comparing providers, without turning into a spreadsheet only a product manager could love.</p>
+      </section>
 
-      <div class="sections-content">
+      <figure class="media">
+        <img src="assets/table/original-table.png" loading="lazy" data-zoom
+          alt="The original pricing table: eight columns of equal weight with no clear hierarchy.">
+        <figcaption><span class="badge badge--before">Before</span>Eight columns, hard-coded in the CMS and built
+          without a UX review. Every column competes for the same attention, including those most visitors never
+          need.</figcaption>
+      </figure>
 
-        <!-- BACKGROUND -->
-        <section id="background" class="cs-section">
-          <p class="section-label">Background</p>
-          <h2>A table that does a lot of work.</h2>
-          <p>The domain pricing page sits at the intersection of multiple funnels — linked from the main domain
-            showroom, from CTAs across the site, and pulled in organically through search. It's one of those rare pages
-            that has to work for everyone: first-time buyers, existing customers checking renewal costs, and people who
-            landed there from search engines. The challenge is doing all of that without turning the page into a spreadsheet
-            that only a product manager could love.</p>
+      <section id="problem" class="cs-section">
+        <h2>Too much to read, too little to understand.</h2>
+        <p>A product manager had built the table and hard-coded it in the CMS, and it showed. Its eight columns
+          included domain bundles, ICANN fees and restore fees, most of which needed a tooltip to make sense. The
+          first-year price, the one number a buyer needs, had the same visual weight as renewal and transfer
+          costs.</p>
+        <p>On mobile it broke entirely: no filter, no search, just a horizontal scroll through hundreds of rows.
+          Customer complaints named the problem directly: people didn't know what they would pay in the first
+          year.</p>
+      </section>
 
-          <div class="media-wrap">
-            <img src="assets/table/original-table.png"
-              alt="Original design prior to redesign: dense pricing table with eight columns and no clear hierarchy.">
-          </div>
-          <p class="cs-blockquote"><span class="comment-tag comment-tag--old">Old design</span>The original table: eight
-            columns, hard-coded in the CMS, assembled without a UX review. Every column competed for equal attention —
-            including ones most users would never need.</p>
-        </section>
+      <figure class="media media--narrow">
+        <img src="assets/table/table-old-scroll.png" loading="lazy" data-zoom
+          alt="The original table on mobile: a very long, unfiltered scroll with no search or sorting.">
+        <figcaption><span class="badge badge--before">Before</span>On mobile the table became a wall of data. To
+          find one TLD you had to scroll through the entire alphabetical list.</figcaption>
+      </figure>
 
-        <!-- PROBLEM -->
-        <section id="problem" class="cs-section">
-          <p class="section-label">Problem</p>
-          <h2>Too much to read, too little to understand.</h2>
-          <p>The table had been built by a product manager and hard-coded in the CMS — and it showed. Eight columns
-            included domain bundles, ICANN fees, and restore fees, most of which required clicking through tooltips to
-            understand. The first-year price — the one number a buyer actually needs — was buried in the same visual
-            weight as renewal and transfer costs. On mobile, things broke entirely: no way to filter, no search, just a
-            horizontal scroll through hundreds of rows. Customer complaints called it out specifically: users didn't
-            know what they'd pay in year one.</p>
+      <section id="audit" class="cs-section">
+        <h2>What's here, what's wrong, what has to go.</h2>
+        <p>Before touching the layout, I looked through three lenses: the company's design system, to see what the
+          component library could support; the table's data model, to decide what to cut, merge or move; and
+          notes from internal discussions that had already surfaced the main pain points.</p>
+        <p>The findings were clear. The ICANN fee and the restore fee did not belong in the main table; they are
+          edge cases that pull focus from the buying decision. Domain bundles were changing offers the table could
+          not reliably keep up to date. The header colour did not match the design system. And the "show all"
+          behaviour, which dumped the full list in alphabetical order, punished people who just wanted one TLD.
+          The table followed the product catalogue, not the way people shop for a domain.</p>
+      </section>
 
-          <div class="media-wrap">
-            <img src="assets/table/table-old-scroll.png"
-              alt="Original mobile design: an extremely long, unfiltered scroll through an overloaded pricing table with no search or sorting.">
-          </div>
-          <p class="cs-blockquote"><span class="comment-tag comment-tag--old">Old design</span>On mobile, the table
-            became a wall of data. No search, no filter, no way to find a specific TLD without scrolling through the
-            entire list alphabetically.</p>
-        </section>
+      <section id="workflow" class="cs-section">
+        <h2>Column by column, decision by decision.</h2>
+        <p>The process started with a column audit: each column was mapped to an actual user need, then kept,
+          moved or cut. From there I moved to mobile-first wireframes, building the pattern that makes the TLD the
+          header of each row so the list is easy to scan on small screens, and scaled it up to desktop.</p>
+        <p>Search and filters were scoped in two tiers: a first release with search only, and a full version with
+          the filter sheet, so the team could ship step by step. Every interaction decision was documented as an
+          annotated comment in the Figma file, following the team's existing handoff convention.</p>
+      </section>
 
-        <!-- AUDIT -->
-        <section id="audit" class="cs-section">
-          <p class="section-label">Audit</p>
-          <h2>What's here, what's wrong, what has to go.</h2>
-          <p>Before touching the layout, I worked through three lenses: the companies design system (to understand what
-            the component library could support), the existing table's data model (to decide what to cut, consolidate,
-            or relocate), and stakeholder notes from internal discussions that had already surfaced the core pain
-            points.</p>
-          <p>The findings were clear. The ICANN fee and restore fee didn't belong as primary columns — they're edge-case
-            information that pulls focus from the buying decision. Domain bundles were dynamic offers the table couldn't
-            reliably maintain. The header colour was out of spec. And the "show all" behaviour, which dumped the full
-            list in alphabetical order, punished users who just wanted to find a specific TLD. The table was structured
-            around the product catalogue, not around how someone actually shops for a domain.</p>
-        </section>
+      <section id="approach" class="cs-section">
+        <h2>Mobile first, features earned.</h2>
+        <p>The core move was to strip the table down before building it back up. Three columns remain:
+          registration, renewal and transfer. The ICANN fee and the restore fee have been moved to a separate
+          section further down the page, and data that repeated in every row without adding value was removed.</p>
+        <p>On mobile, the TLD becomes the row header instead of a cell in the first column, which makes the list
+          much easier to scan. Instead of the full list, the table shows the top results with a "show all" option
+          that nudges people towards the filter. Search finds a specific TLD in seconds.</p>
+        <p>The filter opens as a bottom sheet with sorting, offer type, visible price columns and domain type, plus
+          a clear Reset, so the table itself stays uncluttered. The Buy button was specified as a configurable
+          anchor or page link to keep the handoff flexible.</p>
+      </section>
 
-        <!-- WORKFLOW -->
-        <section id="workflow" class="cs-section">
-          <p class="section-label">Workflow</p>
-          <h2>Column by column, decision by decision.</h2>
-          <div class="tools-row">
-            <span class="tools-tag tag--tool">Figma</span>
-          </div>
-          <p>The process started with a column audit: mapping each column to an actual user need and deciding what
-            stays, what moves, and what gets cut entirely. From there, I moved into mobile-first wireframing — building
-            the TLD-as-header pattern that makes rows scannable on small screens, then scaling up to desktop. The filter
-            and search system was scoped in two tiers: an MVP with search only, and a full version with the filter
-            overlay, so the team could ship incrementally. Each interaction decision was documented as an annotated
-            comment directly in the Figma file, following the team's existing handoff convention.</p>
-        </section>
+      <figure class="media media--narrow">
+        <img src="assets/table/mobile-filter_expand.png" loading="lazy" data-zoom
+          alt="Filter sheet on mobile: sorting, offer type, visible price columns and domain type, with Return and Reset at the top.">
+        <figcaption><span class="badge badge--after">Redesign</span>The filter sheet on mobile. Sorting, offer type,
+          visible columns and domain type are all reachable without leaving the table. Return and Reset are always
+          in reach.</figcaption>
+      </figure>
 
-        <!-- APPROACH -->
-        <section id="approach" class="cs-section">
-          <p class="section-label">Approach</p>
-          <h2>Mobile first, features earned.</h2>
-          <p>The core move was to strip the table down before building back up. Three columns only: registration,
-            renewal, transfer. The ICANN fee and restore fee are being relocated to a separate secondary section further
-            down the page. Repeating data that cluttered every row without adding value got pulled out entirely.</p>
-          <p>On mobile, the TLD extension becomes the row header rather than a cell in the first column, which makes the
-            list dramatically easier to scan and sort. Instead of paginating the full list, the table shows the top
-            results with a "show all" nudge — framing it so users are guided toward the filter rather than expected to
-            scroll through hundreds of rows. Search lets anyone find a specific TLD in seconds. The filter overlay
-            covers sorting, offer type and pricing columns shown — designed as a bottom
-            sheet with a clear Reset affordance, keeping the main table uncluttered. The Buy button was spec'd
-            as a configurable anchor or page link to keep the handoff flexible.</p>
+      <figure class="media media--portrait">
+        <div class="video-frame" style="width: fit-content;">
+          <video autoplay loop muted playsinline preload="metadata"
+            aria-label="Screen recording: filtering the pricing table on mobile.">
+            <source src="assets/table/UI-animation-filters.mp4" type="video/mp4">
+            <source src="assets/table/UI-animation-filters.mov" type="video/quicktime">
+          </video>
+        </div>
+        <figcaption><span class="badge badge--after">Redesign</span>The filter in use.</figcaption>
+      </figure>
 
-          <div class="media-wrap">
-            <img src="assets/table/mobile-filter_expand.png"
-              alt="Filter overlay expanded on mobile: sorting options, offer type toggles, pricing column visibility, and domain type filters — with Return and Reset controls at the top.">
-          </div>
-          <p class="cs-blockquote"><span class="comment-tag comment-tag--new">Redesign</span>The filter sheet on mobile.
-            Sorting, offer type, visible columns, and domain type — all accessible without leaving the table view.
-            Return and Reset are always in reach.</p>
+      <section id="outcome" class="cs-section">
+        <h2>Less table, more decision.</h2>
+        <p>Eight columns became three, and the first-year price now leads every row. Edge-case fees have moved to
+          their own section. On mobile, people can type a TLD instead of scrolling hundreds of rows, and four
+          filter groups replace a list with no controls at all. The mobile experience went from broken to
+          purposeful.</p>
 
-          <div class="media-img-portrait" style="margin-top: 20vh;">
-            <video src="assets/table/UI-animation-filters.mov" autoplay loop muted playsinline></video>
-          </div>
-          <p class="cs-blockquote"><span class="comment-tag comment-tag--new">Redesign</span>The filter function in
-            action.</p>
+        <table class="compare">
+          <caption>Before and after the redesign.</caption>
+          <thead>
+            <tr><th scope="col">What changed</th><th scope="col">Before</th><th scope="col">After</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Columns in the table</th><td class="num">8</td><td class="num">3</td></tr>
+            <tr><th scope="row">First-year price</th><td>Same weight as every other price</td><td>First price
+                column in every row</td></tr>
+            <tr><th scope="row">ICANN and restore fees</th><td>In the table, explained by tooltips</td><td>Separate
+                section further down</td></tr>
+            <tr><th scope="row">Finding one TLD on mobile</th><td>Scroll an alphabetical list of hundreds of
+                rows</td><td>Type it into search</td></tr>
+            <tr><th scope="row">Filter and sort on mobile</th><td class="num">0</td><td><span class="num">4</span>
+                groups: sorting, offer type, price columns, domain type</td></tr>
+            <tr><th scope="row">Rows on first load</th><td>The full list</td><td>Top results plus "show all"</td>
+            </tr>
+          </tbody>
+        </table>
 
-        </section>
+        <p>The two-tier scope meant search could ship first, independent of the filter work.</p>
+      </section>
 
-        <!-- OUTCOME -->
-        <section id="outcome" class="cs-section">
-          <p class="section-label">Outcome</p>
-          <h2>Less table, more decision.</h2>
-          <p>The redesign cuts the table from eight columns to three, moves edge-case fees where they belong, and gives
-            users real tools to navigate a long list — search, filter, and a nudge toward filtering rather than
-            scrolling. The mobile experience goes from broken to purposeful. The two-tier scope means search can ship
-            fast while filters follow in the next sprint.</p>
+      <figure class="media wide">
+        <img src="assets/table/desktop-table-new.png" loading="lazy" data-zoom
+          alt="Redesigned desktop pricing table: three columns, inline filter dropdowns and a search bar.">
+        <figcaption><span class="badge badge--after">Redesign</span>The desktop view. Three columns, inline filters,
+          a search bar, and a "show more" button that nudges people towards filtering instead of scrolling to the
+          bottom.</figcaption>
+      </figure>
 
-          <div class="media-wrap">
-            <img src="assets/table/desktop-table-new.png"
-              alt="Redesigned desktop pricing table: three columns, clean header, inline filter dropdowns, and a search bar — replacing the previous eight-column layout.">
-          </div>
-          <p class="cs-blockquote"><span class="comment-tag comment-tag--new">Redesign</span>The redesigned desktop
-            view. Three columns, inline filters, a search bar — and a "show more" button that nudges users toward
-            filtering rather than scrolling to the bottom.</p>
+      <footer class="cs-footer">
+        <a class="next-case" href="bust-a-bustle.html">
+          <span>Next case study</span>
+          <strong>Bust-a-bustle: Social Media You Have to Walk To<span class="arrow" aria-hidden="true">&#x2192;</span></strong>
+        </a>
+        <p class="cs-contact">Want to talk about this project?
+          <a href="mailto:philipp.dollinger@protonmail.com">philipp.dollinger@protonmail.com</a></p>
+      </footer>
 
-          <a href="redesign-compute.html" class="link-next-case">Read the next case study &#x2192;</a>
-        </section>
+    </div>
+  </main>
 
-      </div><!-- /sections-content -->
-    </div><!-- /sections-wrap -->
-
-  </div><!-- /page -->
-
-  <script>
-    // ——— LIGHTBOX ———
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightbox-img');
-    const lightboxClose = document.getElementById('lightbox-close');
-
-    document.querySelectorAll('.media-wrap img, .media-img img, .hero-media img').forEach(img => {
-      img.addEventListener('click', () => {
-        lightboxImg.src = img.src;
-        lightboxImg.alt = img.alt;
-        lightbox.classList.add('active');
-        document.body.style.overflow = 'hidden';
-      });
-    });
-
-    function closeLightbox() {
-      lightbox.classList.remove('active');
-      document.body.style.overflow = '';
-    }
-
-    lightboxClose.addEventListener('click', e => { e.stopPropagation(); closeLightbox(); });
-    lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
-
-    // ——— NAV TITLE EFFECT ———
-    const nav = document.getElementById('site-nav');
-    const navTitle = document.getElementById('nav-title');
-    const pageTitle = document.getElementById('page-title');
-    const NAV_H = 48;
-
-    function updateNavTitle() {
-      const bottom = pageTitle.getBoundingClientRect().bottom;
-      navTitle.classList.toggle('visible', bottom < NAV_H);
-      nav.classList.toggle('scrolled', bottom < NAV_H);
-    }
-    window.addEventListener('scroll', updateNavTitle, { passive: true });
-    updateNavTitle();
-
-    // ——— SIDEBAR SCROLLSPY ———
-    const sections = ['background', 'problem', 'audit', 'workflow', 'approach', 'outcome'];
-    const indexLinks = document.querySelectorAll('.index-link');
-
-    const setActive = (id) => {
-      indexLinks.forEach(a => a.classList.toggle('active', a.dataset.target === id));
-    };
-
-    const sectionObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => { if (entry.isIntersecting) setActive(entry.target.id); });
-    }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
-
-    sections.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) sectionObserver.observe(el);
-    });
-
-    // ——— SMOOTH SCROLL ———
-    document.querySelectorAll('.index-link').forEach(link => {
-      link.addEventListener('click', e => {
-        e.preventDefault();
-        const target = document.getElementById(link.dataset.target);
-        if (target) {
-          const offset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) + 32;
-          window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
-        }
-      });
-    });
-  </script>
-
+  <script src="case-study.js"></script>
 </body>
 
 </html>

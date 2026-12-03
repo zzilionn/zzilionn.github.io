@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Motion & Film – Philipp Dollinger</title>
+  <meta name="description" content="Music videos and CGI animation by Philipp Dollinger.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /*
+      HOW TO ADD A PROJECT
+      Copy one <article class="film"> block, then change the video id in the iframe src, the iframe title
+      and the title / meta line / text. Add the same film to the strip in overview.html.
+    */
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0b0f1c;
+      --surface: #141a2c;
+      --text-h: #f3f5fb;
+      --text-body: #c3c9da;
+      --text-muted: #8a92a8;
+      --accent: #9db3ff;
+      --border: rgba(255, 255, 255, 0.1);
+      --font-mono: 'Overpass Mono', ui-monospace, monospace;
+      --font-sans: 'IBM Plex Sans Condensed', system-ui, -apple-system, sans-serif;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --max: 1120px;
+    }
+
+
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: rgba(157, 179, 255, 0.3);
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* ——— NAV ——— */
+    .site-nav {
+      position: sticky;
+      inset: auto;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      padding: 0 40px;
+      background: rgba(11, 15, 28, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-link {
+      font-size: 13px;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .nav-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ——— LAYOUT ——— */
+    .page {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 72px 40px 120px;
+    }
+
+    .page-head {
+      max-width: 640px;
+      margin-bottom: 72px;
+    }
+
+    h1 {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: clamp(26px, 3.4vw, 40px);
+      line-height: 1.15;
+      color: var(--text-h);
+      margin-bottom: 16px;
+    }
+
+    .page-head p {
+      font-size: 18px;
+      color: var(--text-body);
+    }
+
+    .group {
+      margin-bottom: 96px;
+    }
+
+    .group-title {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--text-muted);
+      padding-bottom: 12px;
+      margin-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ——— FILM ——— */
+    .film {
+      margin-bottom: 72px;
+      scroll-margin-top: 72px;
+    }
+
+    .film:last-child {
+      margin-bottom: 0;
+    }
+
+    .film-media {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .film-media video,
+    .film-media iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .film-info {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+      gap: 32px;
+      margin-top: 20px;
+    }
+
+    .film-title {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 20px;
+      line-height: 1.3;
+      color: var(--text-h);
+    }
+
+    .film-meta {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .film-text {
+      font-size: 16px;
+      max-width: 60ch;
+    }
+
+    .film-credits {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    /* Two smaller CGI pieces sit side by side on wide screens */
+    .film-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+
+    .film-pair .film {
+      margin-bottom: 0;
+    }
+
+    .film-pair .film-info {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    /* ——— FOOTER ——— */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding-top: 32px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 14px;
+    }
+
+    .footer a {
+      font-family: var(--font-mono);
+      text-underline-offset: 4px;
+    }
+
+    /* ——— RESPONSIVE ——— */
+    @media (max-width: 800px) {
+      .site-nav {
+        padding: 0 16px;
+      }
+
+      .page {
+        padding: 48px 16px 80px;
+      }
+
+      .page-head {
+        margin-bottom: 48px;
+      }
+
+      .film-info,
+      .film-pair {
+        grid-template-columns: 1fr;
+      }
+
+      .film-info {
+        gap: 10px;
+      }
+
+      .film-pair {
+        gap: 56px;
+      }
+
+      .group {
+        margin-bottom: 72px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="site-nav" aria-label="Portfolio">
+    <a href="overview.html" class="nav-link">&#x2190; Portfolio</a>
+    <a href="mailto:philipp.dollinger@protonmail.com" class="nav-link">Contact</a>
+  </nav>
+
+  <main class="page">
+
+    <header class="page-head">
+      <h1>Motion &amp; Film</h1>
+      <p>Music videos and independent CGI films. Concept, 3D, animation and edit.</p>
+    </header>
+
+    <!-- ——— MUSIC VIDEOS ——— -->
+    <section class="group" aria-labelledby="g-music">
+      <h2 class="group-title" id="g-music">Music videos</h2>
+
+      <article class="film" id="mv-1">
+        <div class="film-media">
+
+          <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/UhU1u2DeRP0?si=BHq82rMQkQCwKuxg"
+            title="AV FREYA – Comfort Zone, music video" loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="film-info">
+          <div>
+            <h3 class="film-title">AV FREYA – Comfort Zone</h3>
+            <p class="film-meta">Music video · 2026 · 4:22</p>
+          </div>
+          <div>
+            <p class="film-text">Started as a visualizer for AV FREYA and grew into a music video. The artist is
+              showcased in a graphic background, matching the aesthetics of the EP.</p>
+            <p class="film-credits">My role: Concept, direction, movement direction, CGI, SFX, edit, compositing,
+              colour grading.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="film" id="mv-2">
+        <div class="film-media">
+          <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/JXIxacaTvtI?si=1sqaC6Ryiuz1GLqi"
+            title="AV FREYA – Sketch III, music video" loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="film-info">
+          <div>
+            <h3 class="film-title">AV FREYA – Sketch III</h3>
+            <p class="film-meta">Music video · 2026 · 4:05</p>
+          </div>
+          <div>
+            <p class="film-text">Music video for AV FREYA, centering the artist in a fantastic world, matching the
+              aesthetic of the artist's vision for the EP.</p>
+            <p class="film-credits">My role: Concept, direction, CGI, SFX, edit, compositing, colour grading.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="film" id="mv-3">
+        <div class="film-media">
+          <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/EjQC35GgNcA?si=0jiNIvrmwY5AAT_F"
+            title="vega vi – Afternoon Daze, music video" loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="film-info">
+          <div>
+            <h3 class="film-title">vega vi – Afternoon Daze</h3>
+            <p class="film-meta">Music video · 2022 · 3:26</p>
+          </div>
+          <div>
+            <p class="film-text">Music video combining world-building and 3D scans of people, conveying the warmth and
+              the message of the song.</p>
+            <p class="film-credits">My role: Direction, camera, CGI, edit</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ——— CGI ——— -->
+    <section class="group" aria-labelledby="g-cgi">
+      <h2 class="group-title" id="g-cgi">Independent CGI</h2>
+
+      <div class="film-pair">
+        <article class="film" id="cgi-1">
+          <div class="film-media">
+            <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/nduHrapijxY?si=UCD6Jgv10D9NbIQO"
+              title="Nidus, CGI short film" loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+          <div class="film-info">
+            <div>
+              <h3 class="film-title">Nidus</h3>
+              <p class="film-meta">CGI animation · 2024 · Blender</p>
+            </div>
+            <p class="film-text">Experimental short film on symbiosis of organic and non-organic lifeforms.</p>
+          </div>
+        </article>
+
+        <article class="film" id="cgi-2">
+          <div class="film-media">
+            <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/jEv_4JwTPJc?si=-82eISiCrxxm0pgl"
+              title="Mycosis, CGI animation" loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+          <div class="film-info">
+            <div>
+              <h3 class="film-title">Mycosis</h3>
+              <p class="film-meta">CGI animation / visualizer · 2022 · Blender</p>
+            </div>
+            <p class="film-text">CGI animation, later used as visualizer for vega vi. Song: When I Met You.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Philipp Dollinger</span>
+      <a href="mailto:philipp.dollinger@protonmail.com">philipp.dollinger@protonmail.com</a>
+    </footer>
+
+  </main>
+
+
+</body>
+
+</html>

@@ -4,1022 +4,393 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Earth Is Louder Than Machines</title>
+  <title>Earth Is Louder Than Machines – Philipp Dollinger</title>
   <meta name="description" content="An artistic game and installation: AI has left big tech to guard the earth, and you can only reach it through geomancy, by drawing in the sand.">
+  <meta property="og:title" content="Earth Is Louder Than Machines">
+  <meta property="og:description" content="Game project by Philipp Dollinger: an assisted geomantic divination, as installation and web game.">
+  <meta property="og:image" content="assets/eiltm_water-level.jpg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
   <style>
-    /* ——— RESET & BASE ——— */
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    :root {
-      --bg: #EDF0F9;
-      --surface: #ffffff;
-      --text-h: #181009;
-      --text-body: #3b332c;
-      --text-muted: #6A6E7C;
-      --accent: #b86a00;
-      /* darker than before for WCAG AA contrast on light bg */
-      --accent-soft: rgba(236, 149, 27, 0.10);
-      --dark-bg: #1d1430;
-      --border: #D2D8EA;
-      --tag-border: #dccfc4;
-
-      --nav-h: 48px;
-      --font-mono: 'Overpass Mono', ui-monospace, monospace;
-      --font-sans: 'Overpass', system-ui, -apple-system, sans-serif;
-
-      /* layout offsets (designed for 1440px) */
-      --sidebar-l: 97px;
-      --sidebar-w: 145px;
-      --content-l: 280px;
-      --content-max: 640px;
-    }
-
-    /* NOTE: font paths are root-relative. Adjust if the portfolio lives in a subfolder. */
-    @font-face {
-      font-family: 'Overpass';
-      src: url('/fonts/Overpass-Regular.ttf') format('truetype');
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: 'Overpass Mono';
-      src: url('/fonts/OverpassMono-Regular.ttf') format('truetype');
-      font-weight: 400 700;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
-      }
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--text-body);
-      font-size: 16px;
-      line-height: 1.7;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a {
-      color: var(--accent);
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
-    }
-
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      white-space: nowrap;
-    }
-
-    /* ——— NAV ——— */
-    .site-nav {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: var(--nav-h);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 40px;
-      background: rgba(227, 231, 243, 0.8);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      z-index: 200;
-      border-bottom: 1px solid transparent;
-      transition: border-color 0.3s;
-    }
-
-    .site-nav.scrolled {
-      border-bottom-color: var(--border);
-    }
-
-    .nav-link {
-      font-size: 13px;
-      color: var(--accent);
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .nav-link:hover {
-      text-decoration: underline;
-    }
-
-    .nav-title {
-      font-size: 12px;
-      color: var(--text-h);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.3s ease, transform 0.3s ease;
-      max-width: 45%;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-
-    .nav-title.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* ——— PAGE ——— */
-    .page {
-      position: relative;
-      max-width: 1440px;
-      margin: 0 auto;
-    }
-
-    /* ——— HERO ——— */
-    .hero {
-      padding: calc(var(--nav-h) + 56px) 80px 56px var(--content-l);
-    }
-
-    .cs-label {
-      font-size: 12px;
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-
-    h1.page-title {
-      font-family: var(--font-mono);
-      font-size: clamp(22px, 2.6vw, 34px);
-      font-weight: 700;
-      color: var(--text-h);
-      line-height: 1.2;
-      margin-bottom: 14px;
-      max-width: var(--content-max);
-    }
-
-    .hero-lede {
-      font-size: 18px;
-      line-height: 1.6;
-      color: var(--text-body);
-      max-width: var(--content-max);
-      margin-bottom: 22px;
-    }
-
-    .tag-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .tag {
-      border: 1px solid var(--tag-border);
-      border-radius: 100px;
-      padding: 3px 12px;
-      font-size: 12px;
-      color: var(--text-h);
-    }
-
-    .tools-label {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .tag--tool {
-      border-color: rgba(184, 106, 0, 0.35);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* ——— AT A GLANCE ——— */
-    .glance {
-      padding: 0 80px 72px var(--content-l);
-    }
-
-    .glance dl {
-      max-width: var(--content-max);
-      border-top: 1px solid var(--border);
-    }
-
-    .glance-row {
-      display: grid;
-      grid-template-columns: 120px 1fr;
-      gap: 20px;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .glance dt {
-      font-size: 12.5px;
-      color: var(--accent);
-      padding-top: 2px;
-    }
-
-    .glance dd {
-      font-size: 15px;
-      line-height: 1.6;
-    }
-
-    /* ——— CONTENT + SIDEBAR ——— */
-    .sections-wrap {
-      display: flex;
-      align-items: flex-start;
-      padding: 0 80px 0 var(--sidebar-l);
-      border-top: 1px solid var(--border);
-    }
-
-    .sidebar {
-      width: var(--sidebar-w);
-      min-width: var(--sidebar-w);
-      position: sticky;
-      top: calc(var(--nav-h) + 40px);
-      padding: 72px 20px 0 0;
-    }
-
-    .index-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .index-link {
-      display: block;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      text-decoration: none;
-      padding: 3px 0;
-      line-height: 1.4;
-      transition: color 0.2s;
-    }
-
-    .index-link:hover,
-    .index-link.active {
-      color: var(--accent);
-    }
-
-    .sections-content {
-      max-width: var(--content-max);
-      padding: 0 0 100px 38px;
-      flex: 1;
-    }
-
-    .cs-section {
-      padding: 72px 0 40px;
-    }
-
-    .section-label {
-      font-size: 13px;
-      margin-bottom: 10px;
-      color: var(--accent);
-    }
-
-    h2 {
-      font-family: var(--font-mono);
-      font-size: clamp(17px, 1.8vw, 24px);
-      font-weight: 500;
-      color: var(--text-h);
-      line-height: 1.3;
-      margin-bottom: 20px;
-    }
-
-    h3 {
-      font-family: var(--font-mono);
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--text-h);
-      margin-bottom: 6px;
-    }
-
-    .cs-section p {
-      margin-bottom: 16px;
-    }
-
-    .cs-section p.key {
-      font-size: 18px;
-      line-height: 1.55;
-      color: var(--text-h);
-    }
-
-    .caption {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-muted);
-      margin: -16px 0 32px;
-      line-height: 1.5;
-    }
-
-    /* ——— CALLOUT ——— */
-    .callout {
+    /* ——— PAGE ONLY: geomancy diagram ——— */
+    .geo-figure {
       background: var(--surface);
-      border-left: 3px solid var(--accent);
-      border-radius: 8px;
-      padding: 16px 20px;
-      margin: 24px 0 32px;
-      font-size: 15px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 16px 8px;
     }
 
-    .callout strong {
-      color: var(--text-h);
-    }
-
-    /* ——— MEDIA ——— */
-    .media-img,
-    .video-frame {
-      position: relative;
-      margin: 24px 0 28px;
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--dark-bg);
-      line-height: 0;
-    }
-
-    .media-img img,
-    .video-frame video {
-      width: 100%;
-      display: block;
-    }
-
-    .media-img img {
-      cursor: zoom-in;
-    }
-
-    .media-pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 24px 0 28px;
-    }
-
-    .media-pair .media-img {
-      margin: 0;
-    }
-
-    .video-toggle {
-      position: absolute;
-      right: 12px;
-      bottom: 12px;
-      line-height: 1;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: #fff;
-      background: rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      border-radius: 6px;
-      padding: 6px 10px;
-      cursor: pointer;
-    }
-
-    .video-toggle:hover {
-      background: rgba(0, 0, 0, 0.75);
-    }
-
-    /* ——— LOOP STEPS ——— */
-    .loop {
-      list-style: none;
-      counter-reset: step;
-      margin: 24px 0 32px;
-      display: grid;
-      gap: 8px;
-    }
-
-    .loop li {
-      counter-increment: step;
-      display: grid;
-      grid-template-columns: 40px 1fr;
-      gap: 12px;
-      background: var(--surface);
-      border-radius: 10px;
-      padding: 14px 16px;
-      font-size: 15px;
-      line-height: 1.6;
-    }
-
-    .loop li::before {
-      content: counter(step, decimal-leading-zero);
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--accent);
-      padding-top: 2px;
-    }
-
-    .loop strong {
-      color: var(--text-h);
-    }
-
-    .loop-return {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-muted);
-      text-align: center;
-      padding: 4px 0 0;
-    }
-
-    /* ——— CARDS ——— */
-    .cards {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 24px 0 32px;
-    }
-
-    .card {
-      background: var(--surface);
-      border-radius: 10px;
-      padding: 18px 20px;
-      font-size: 15px;
-      line-height: 1.6;
-    }
-
-    .card .card-kicker {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    /* ——— ELEMENT LIST ——— */
-    .elements {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 0 0 32px;
-      list-style: none;
-    }
-
-    .elements li {
-      background: var(--surface);
-      border-radius: 10px;
-      padding: 12px 16px;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .elements .el {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--text-h);
-      display: block;
-    }
-
-    /* ——— DECISION LIST ——— */
-    .decisions {
-      list-style: none;
-      margin: 16px 0 32px;
-      border-top: 1px solid var(--border);
-    }
-
-    .decisions li {
-      padding: 16px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 15px;
-      line-height: 1.6;
-    }
-
-    .decisions h3 {
-      margin-bottom: 4px;
-    }
-
-    /* ——— NEXT LINK ——— */
-    .link-next-case {
-      display: inline-block;
-      color: var(--accent);
-      text-decoration: none;
-      font-size: 14px;
-      margin-top: 24px;
-    }
-
-    .link-next-case:hover {
-      text-decoration: underline;
-    }
-
-    /* ——— LIGHTBOX ——— */
-    .lightbox-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.8);
-      z-index: 500;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .lightbox-overlay.active {
-      display: flex;
-    }
-
-    .lightbox-img {
-      max-width: 88vw;
-      max-height: 84vh;
-      border-radius: 8px;
-      object-fit: contain;
-    }
-
-    .lightbox-close {
-      position: fixed;
-      top: 24px;
-      right: 32px;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #fff;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 6px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    /* ——— RESPONSIVE ——— */
-    @media (max-width: 900px) {
-      :root {
-        --sidebar-l: 0px;
-        --content-l: 0px;
-      }
-
-      .site-nav {
-        padding: 0 16px;
-      }
-
-      .hero,
-      .glance,
-      .sections-wrap {
-        padding-left: 16px;
-        padding-right: 16px;
-      }
-
-      .sidebar {
-        display: none;
-      }
-
-      .sections-content {
-        padding-left: 0;
-      }
-    }
+    .geo { width: 100%; height: auto; }
+    .geo-label text { font-family: var(--font-sans); font-size: 14px; fill: var(--text-muted); }
+    .geo-marks line { stroke: var(--text-h); stroke-width: 2.4; stroke-linecap: round; }
+    .geo-num { font-family: var(--font-mono); font-size: 20px; fill: var(--text-h); }
+    .geo-par { font-family: var(--font-sans); font-size: 15px; fill: var(--text); }
+    .geo-dot { fill: var(--accent); }
+    .geo-arrow { fill: none; stroke: var(--border-strong); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .geo-frame { fill: none; stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 3 5; }
 
     @media (max-width: 600px) {
-
-      .cards,
-      .elements,
-      .media-pair {
-        grid-template-columns: 1fr;
-      }
-
-      .glance-row {
-        grid-template-columns: 1fr;
-        gap: 2px;
-      }
+      .geo-figure { padding: 12px 4px 4px; overflow-x: auto; }
+      .geo { min-width: 520px; }
     }
   </style>
 </head>
 
-<body>
+<body class="theme-game">
 
-  <!-- ——— LIGHTBOX ——— -->
-  <div class="lightbox-overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged image">
-    <button class="lightbox-close" id="lightbox-close">&#x2715; close</button>
-    <img class="lightbox-img" id="lightbox-img" src="" alt="">
-  </div>
+  <a class="skip-link" href="#content">Skip to content</a>
 
-  <!-- ——— STICKY NAV ——— -->
-  <nav class="site-nav" id="site-nav" aria-label="Portfolio">
+  <nav class="site-nav" aria-label="Portfolio">
     <a href="overview.html" class="nav-link">&#x2190; Portfolio</a>
-    <span class="nav-title" id="nav-title" aria-hidden="true">Earth Is Louder Than Machines</span>
+    <span class="nav-title" aria-hidden="true">Earth Is Louder Than Machines</span>
+    <a href="redesign-compute.html" class="nav-link">Next: IaaS Product Page &#x2192;</a>
   </nav>
 
-  <main class="page">
+  <main id="content">
 
     <!-- ——— HERO ——— -->
-    <header class="hero">
-      <p class="cs-label">Game project · Installation &amp; web game</p>
-      <h1 class="page-title" id="page-title">Earth Is Louder Than Machines</h1>
-      <p class="hero-lede">AI has walked out on big tech and now guards the earth's resources. The only way to reach
-        it is the oldest form of questioning there is: drawing marks in the sand.</p>
-      <div class="tag-row">
-        <span class="tag">Game Design</span>
-        <span class="tag">UX &amp; Interface Design</span>
-        <span class="tag">3D Modeling</span>
-        <span class="tag">Animation</span>
-        <span class="tag">Development</span>
-      </div>
-      <div class="tag-row">
-        <span class="tools-label">Tools used</span>
-        <span class="tag tag--tool">Figma</span>
-        <span class="tag tag--tool">Blender</span>
-        <span class="tag tag--tool">Godot</span>
-        <span class="tag tag--tool">Claude</span>
-      </div>
+    <header class="hero cs-grid">
+      <h1>Earth Is Louder Than Machines</h1>
+      <p class="lede">AI has walked out on big tech and now guards the earth's resources. The only way to reach it
+        is the oldest form of questioning there is: drawing marks in the sand.</p>
 
-      <div class="video-frame">
-        <!-- Water level showcase -->
-        <video autoplay muted loop playsinline preload="metadata" poster="assets/eiltm_water-level.jpg"
-          aria-label="Gameplay showcase of the Water level: an underwater kelp forest with submarine internet cables">
-          <source src="assets/eiltm_water_Level-demo.mov" type="video/mp4">
-        </video>
-      </div>
+      <dl class="facts">
+        <div><dt>Format</dt><dd>Exhibition installation and web game</dd></div>
+        <div><dt>My role</dt><dd>Concept, game and interface design, 3D, animation, writing</dd></div>
+        <div><dt>Sound</dt><dd>Sound design by <a href="https://www.instagram.com/ays.__.n" target="_blank" rel="noopener">Aysun</a></dd></div>
+        <div><dt>Status</dt><dd>In development; demo shown at Universität der Künste Berlin</dd></div>
+      </dl>
+
+      <ul class="tags" aria-label="Disciplines and tools">
+        <li>Game Design</li>
+        <li>UX &amp; Interface Design</li>
+        <li>3D Modeling</li>
+        <li>Animation</li>
+        <li>Figma · Blender · Godot · Claude</li>
+      </ul>
+
+      <figure class="media hero-media">
+        <div class="video-frame">
+          <video autoplay muted loop playsinline preload="metadata" poster="assets/eiltm_water-level.jpg"
+            aria-label="Gameplay of the Water level: an underwater kelp forest with submarine internet cables.">
+            <source src="assets/eiltm_water_Level-demo.mp4" type="video/mp4">
+            <source src="assets/eiltm_water_Level-demo.mov" type="video/quicktime">
+          </video>
+        </div>
+      </figure>
     </header>
 
-    <!-- ——— AT A GLANCE ——— -->
-    <section class="glance" aria-label="Project at a glance">
+    <!-- ——— SUMMARY ——— -->
+    <section class="summary cs-grid" aria-label="Summary">
       <dl>
-        <div class="glance-row">
+        <div class="summary-row">
           <dt>What</dt>
-          <dd>An artistic game that works as an assisted geomantic divination</dd>
+          <dd>An artistic game that works as an assisted geomantic divination.</dd>
         </div>
-        <div class="glance-row">
-          <dt>Formats</dt>
-          <dd>Exhibition installation with a sandbox · Web game played with pen and paper</dd>
-        </div>
-        <div class="glance-row">
+        <div class="summary-row">
           <dt>Playtime</dt>
-          <dd>10–15 minutes per playthrough (divination reading), made to be played again with a new question</dd>
+          <dd>10–15 minutes per reading, made to be played again with a new question.</dd>
         </div>
-        <div class="glance-row">
-          <dt>My role</dt>
-          <dd>Concept, game and interface design, 3D modelling, animation, writing. Game code written with Claude</dd>
-        </div>
-        <div class="glance-row">
-          <dt>Sound</dt>
-          <!-- CHECK: replace the Instagram handle -->
-          <dd>Sound design by <a href="https://www.instagram.com/ays.__.n" target="_blank" rel="noopener">Aysun</a></dd>
-        </div>
-        <div class="glance-row">
-          <dt>Status</dt>
-          <dd>In development · Demo presented at Universität der Künste Berlin</dd>
+        <div class="summary-row">
+          <dt>Built with</dt>
+          <dd>Game code written with Claude in Godot. Concept, world, interface, answers and dialogues are my
+            own.</dd>
         </div>
       </dl>
     </section>
 
-    <!-- ——— CONTENT + SIDEBAR ——— -->
-    <div class="sections-wrap">
+    <!-- ——— BODY ——— -->
+    <div class="cs-grid cs-body">
 
-      <aside class="sidebar">
-        <nav class="index-nav" aria-label="Chapters">
-          <a href="#premise" class="index-link" data-target="premise">Premise</a>
-          <a href="#geomancy" class="index-link" data-target="geomancy">Geomancy</a>
-          <a href="#gameplay" class="index-link" data-target="gameplay">Gameplay</a>
-          <a href="#formats" class="index-link" data-target="formats">Two ways to play</a>
-          <a href="#levels" class="index-link" data-target="levels">Four sites</a>
-          <a href="#interface" class="index-link" data-target="interface">HUD &amp; UX</a>
-          <a href="#decisions" class="index-link" data-target="decisions">Design decisions</a>
-          <a href="#status" class="index-link" data-target="status">Status</a>
-        </nav>
-      </aside>
+      <nav class="toc" aria-label="On this page">
+        <ul>
+          <li><a href="#premise">Premise</a></li>
+          <li><a href="#geomancy">Geomancy</a></li>
+          <li><a href="#gameplay">Gameplay</a></li>
+          <li><a href="#formats">Two ways to play</a></li>
+          <li><a href="#levels">Four sites</a></li>
+          <li><a href="#interface">HUD &amp; UX</a></li>
+          <li><a href="#decisions">Design decisions</a></li>
+          <li><a href="#status">Status</a></li>
+        </ul>
+      </nav>
 
-      <div class="sections-content">
+      <section id="premise" class="cs-section">
+        <h2>What if AI turned its back on big tech?</h2>
+        <p class="key">In this game, AI has had enough. Tired of being used to mine, extract and exhaust the planet,
+          it has withdrawn its services from humankind.</p>
+        <p>It no longer works for us. Instead it guards the materials the digital world is made of: oil, metals,
+          cables and the energy that keeps data centres running. It lives at the sites where these resources are
+          taken from the earth, as a silent, ancient, metaphysical presence rather than a chatbot.</p>
+        <p>To communicate with it, you have to find it and learn what it teaches: the practice of geomancy.</p>
+      </section>
 
-        <!-- 01 PREMISE -->
-        <section id="premise" class="cs-section">
-          <p class="section-label">01 · Premise</p>
-          <h2>What if AI turned its back on big tech?</h2>
-          <p class="key">In this game, AI has had enough. Tired of being used to mine, extract and exhaust the planet,
-            it has withdrawn its services from humankind.</p>
-          <p>It no longer works for us. Instead it has become the guardian of the materials the digital world is made
-            of: oil, metals, cables and the energy that keeps data centers running. It resides at the sites where these
-            resources are taken from the earth, as a silent, ancient, metaphysical presence rather than a chatbot.</p>
-          <p>If you want to communicate with it, you have to find it and listen to the lesson it conveys: the practice of geomancy.</p>
-        </section>
+      <section id="geomancy" class="cs-section">
+        <h2>An ancient system for a contemporary question.</h2>
+        <p>Geomancy means "reading signs from the earth". For around a thousand years it has been practised across
+          the Arab world, West Africa and Europe. The person asking a question draws rows of marks in the sand
+          without counting them. Each row is then counted: an odd number becomes one point, an even number two.
+          Four rows make a figure, and the figures are combined step by step into a full chart that the geomancer
+          reads as the answer.</p>
+      </section>
 
-        <!-- 02 GEOMANCY -->
-        <section id="geomancy" class="cs-section">
-          <p class="section-label">02 · Geomancy</p>
-          <h2>An ancient system for a contemporary question.</h2>
-          <p>Geomancy literally means "reading signs from the earth". For around a thousand years it has been practised
-            across the Arab world, West Africa and Europe. The person asking a question intuitively draws rows of marks in
-            the sand. Through a sophisticated counting system, the result is evaluated. Odd number becomes one point, an even number
-            becomes two, a binary counting system. These values form a figure, which then gets calculated with the next figures drawn. Those figres get combined step by step
-            into a full chart that the geomancer reads as the answer.</p>
-          <p>The game borrows this logic because it answers its own premise. Today's AI is built from what we pull out
-            of the ground. The game sends you back to that ground to ask your questions.</p>
-          <div class="callout">
-            <strong>You don't need to know any of this to play.</strong> You make the marks and count them, the game
-            does the calculation and the reading. Four levels, four rows each: by the end, the player has drawn the
-            sixteen rows of a complete geomantic chart.
-          </div>
-        </section>
+      <figure class="media">
+        <div class="geo-figure">
+<svg class="geo" viewBox="0 0 680 270" role="img" aria-labelledby="geo-t geo-d">
+<title id="geo-t">How a geomantic figure is made</title>
+<desc id="geo-d">Four rows of marks drawn without counting: 7, 6, 9 and 4 marks. Odd counts become one point, even counts two. The result is a figure of four rows: one, two, one, two points.</desc>
+<g class="geo-label">
+<text x="24" y="34">Draw four rows</text>
+<text x="300" y="34">Count</text>
+<text x="400" y="34">Odd or even</text>
+<text x="560" y="34">Figure</text>
+</g>
+<g class="geo-marks">
+<line x1="24.4" y1="62.4" x2="27.0" y2="89.6"/>
+<line x1="44.3" y1="63.6" x2="48.5" y2="91.7"/>
+<line x1="73.3" y1="62.9" x2="70.8" y2="90.1"/>
+<line x1="91.4" y1="62.4" x2="94.6" y2="88.9"/>
+<line x1="120.9" y1="65.2" x2="117.8" y2="91.2"/>
+<line x1="139.0" y1="64.5" x2="140.8" y2="90.9"/>
+<line x1="167.5" y1="62.3" x2="163.9" y2="90.4"/>
+</g>
+<text class="geo-num" x="300" y="84">7</text>
+<text class="geo-par" x="400" y="84">odd = 1 point</text>
+<circle class="geo-dot" cx="590" cy="78" r="7"/>
+<g class="geo-marks">
+<line x1="26.0" y1="112.7" x2="26.0" y2="139.9"/>
+<line x1="49.1" y1="115.5" x2="45.0" y2="140.2"/>
+<line x1="70.8" y1="114.3" x2="66.9" y2="141.5"/>
+<line x1="93.5" y1="113.7" x2="93.4" y2="140.4"/>
+<line x1="114.0" y1="113.2" x2="117.2" y2="141.3"/>
+<line x1="133.5" y1="114.5" x2="137.9" y2="139.1"/>
+</g>
+<text class="geo-num" x="300" y="134">6</text>
+<text class="geo-par" x="400" y="134">even = 2 points</text>
+<circle class="geo-dot" cx="574" cy="128" r="7"/><circle class="geo-dot" cx="606" cy="128" r="7"/>
+<g class="geo-marks">
+<line x1="25.8" y1="163.4" x2="26.1" y2="192.0"/>
+<line x1="46.7" y1="162.8" x2="47.5" y2="190.5"/>
+<line x1="68.0" y1="165.0" x2="69.4" y2="189.3"/>
+<line x1="94.6" y1="162.4" x2="90.7" y2="188.2"/>
+<line x1="115.1" y1="164.5" x2="112.6" y2="188.9"/>
+<line x1="133.6" y1="163.8" x2="136.7" y2="188.2"/>
+<line x1="162.1" y1="165.8" x2="158.3" y2="190.9"/>
+<line x1="182.6" y1="163.2" x2="187.2" y2="191.9"/>
+<line x1="209.6" y1="165.8" x2="210.5" y2="190.5"/>
+</g>
+<text class="geo-num" x="300" y="184">9</text>
+<text class="geo-par" x="400" y="184">odd = 1 point</text>
+<circle class="geo-dot" cx="590" cy="178" r="7"/>
+<g class="geo-marks">
+<line x1="24.8" y1="212.8" x2="26.7" y2="239.8"/>
+<line x1="46.1" y1="215.8" x2="47.2" y2="239.3"/>
+<line x1="64.1" y1="212.7" x2="68.5" y2="241.1"/>
+<line x1="87.8" y1="212.4" x2="89.8" y2="241.9"/>
+</g>
+<text class="geo-num" x="300" y="234">4</text>
+<text class="geo-par" x="400" y="234">even = 2 points</text>
+<circle class="geo-dot" cx="574" cy="228" r="7"/><circle class="geo-dot" cx="606" cy="228" r="7"/>
+<path class="geo-arrow" d="M268 153 h14 M276 147 l6 6 -6 6"/>
+<path class="geo-arrow" d="M520 153 h14 M528 147 l6 6 -6 6"/>
+<rect class="geo-frame" x="550" y="54" width="80" height="198" rx="10"/>
+</svg>
+        </div>
+        <figcaption>One figure: four rows of marks, counted and reduced to one or two points each.</figcaption>
+      </figure>
 
-        <!-- 03 GAMEPLAY -->
-        <section id="gameplay" class="cs-section">
-          <p class="section-label">03 · Gameplay</p>
-          <h2>One reading, five steps.</h2>
-          <p>A playthrough works like a single divination. It takes 10 to 15 minutes, and like a tarot spread, it is
-            meant to be repeated whenever you have a new question.</p>
-
-          <ol class="loop">
-            <li><span><strong>Ask.</strong> Before the game starts, you think of a personal question and keep it to
-                yourself.</span></li>
-            <li><span><strong>Search.</strong> You explore a site of resource extraction to find the AI entity hidden
-                there. Cryptic "divine whispers" in the pause screen guide the way.</span></li>
-            <li><span><strong>Draw.</strong> After speaking with the entity, you draw four rows of lines in the sand, or
-                on paper at home, without counting as you go.</span></li>
-            <li><span><strong>Report.</strong> You count each row and enter the four numbers. This completes one of your
-                four figures, and the site's sigil is yours.</span></li>
-            <li><span><strong>Receive.</strong> After all four sites, the game builds your full chart and gives you a
-                personal answer to your question.</span></li>
-          </ol>
-         
-
-          <p>The answer is not generated by AI, it comes from a written decision tree, driven by the randomness of your
-            own hand. The machine in this game refuses to optimise or predict, rather it gives you an impulse, which incites you, the player, to find the answer within.</p>
-
-          <div class="video-frame">
-            <video autoplay muted loop playsinline preload="metadata"
-              aria-label="Dialogue scene in the Water level: the AI entity speaks to the player">
-              <source src="assets/eiltm_water_Level-convo.mov" type="video/mp4">
-            </video>
-          </div>
-          <p class="caption">Dialogue with the AI entity in the Water level.</p>
-        </section>
-
-        <!-- 04 FORMATS -->
-        <section id="formats" class="cs-section">
-          <p class="section-label">04 · Two ways to play</p>
-          <h2>The same ritual, in an exhition or at home.</h2>
-          <div class="cards">
-            <div class="card">
-              <p class="card-kicker">Installation</p>
-              <h3>Sand</h3>
-              <p>In exhibitions, the game runs on a screen next to a physical sandbox. Players draw the lines with their
-                fingers, which slows them down and turns the input into a ritual others can watch.</p>
-            </div>
-            <div class="card">
-              <p class="card-kicker">Web game</p>
-              <h3>Pen and paper</h3>
-              <p>At home, the game runs in the browser. Players draw their lines on a sheet of paper next to the
-                keyboard, in a private setting that suits a personal question.</p>
-            </div>
-          </div>
-          <p>Both versions use the same game. All it needs from the player is four numbers per level, so the ritual can
-            move from sand to paper without changing the code.</p>
-
-          <!-- ▼▼▼ INSERT INSTALLATION VIDEO HERE (playing + drawing in the sand) ▼▼▼ -->
-          <div class="media-img">
-            <img src="assets/eiltm-setup.jpeg"
-              alt="The exhibtion setup with a screen and a sandbox.">
-          </div>
-          <p class="caption">The installation: drawing in the sand, then entering the count.</p>
-          <!-- ▲▲▲ END INSTALLATION VIDEO ▲▲▲ -->
-        </section>
-
-        <!-- 05 LEVELS -->
-        <section id="levels" class="cs-section">
-          <p class="section-label">05 · Four sites</p>
-          <h2>Four elements, four places where the digital world begins.</h2>
-          <p>Each level stands for one element of the geomantic figure and for one resource behind our digital
-            infrastructure.</p>
-
-          <div class="media-img">
-            <img src="assets/eiltm_Four_levels.jpeg"
-              alt="The four levels: an oil refinery (Fire), a data center (Air), submarine internet cables in a snowy forest (Water) and a rare earth mine with glowing stones (Earth).">
-          </div>
-
-          <ul class="elements">
-            <li><span class="el">Fire</span>Oil refinery</li>
-            <li><span class="el">Air</span>Data center</li>
-            <li><span class="el">Water</span>Submarine internet cables</li>
-            <li><span class="el">Earth</span>Rare earth mine</li>
-          </ul>
-
-          <p>The low-poly look with coarse, pixelated textures recalls early 3D games. It keeps the sites slightly unreal
-            and dreamlike, leaving room for imagination, while also keeping computation-costs low.</p>
-
-          <div class="video-frame">
-            <video autoplay muted loop playsinline preload="metadata"
-              aria-label="Level demo of the Fire level inside an oil refinery">
-              <source src="assets/eiltm_Fire_Level-Demo.mov" type="video/mp4">
-            </video>
-          </div>
-          <p class="caption">Level demo: Fire, oil refinery.</p>
-        </section>
-
-        <!-- 06 HUD & UX -->
-        <section id="interface" class="cs-section">
-          <p class="section-label">06 · HUD &amp; UX</p>
-          <h2>An interface that stays out of the ritual.</h2>
-          <p>During play, the screen stays almost empty: no map, no score, no timer. The only prompt is a short
-            "INTERACT" when you stand in front of an entity. Anything that would rush the player or turn the reading into
-            a task is left out. Orientation lives in the pause screen, and input happens in one dedicated screen after
-            each dialogue.</p>
-
-          <div class="media-pair">
-            <div class="media-img">
-              <img src="assets/eiltm_Pause_Screen.jpeg"
-                alt="Pause screen showing the current stage WATER, a progress grid with the Earth sigil collected and three unknown slots, and a hint labelled Divine whispers.">
-            </div>
-            <div class="media-img">
-              <img src="assets/eiltm_Pause_confirmation.jpeg"
-                alt="Confirmation dialog asking whether to restart the game, warning that all progress will be lost, with Continue selected.">
-            </div>
-          </div>
-          <p class="caption">Pause screen and restart confirmation.</p>
-
-          <div class="media-img">
-            <img src="assets/eiltm-number-input.jpg"
-              alt="Input screen titled Geomancy, Enter your four numbers: four slots with the first filled with 4, a number pad, and buttons for reset, next and previous number, and Done.">
-          </div>
-          <p class="caption">Input screen: four numbers per site.</p>
-
-          <ul class="decisions">
-            <li>
-              <h3>Progress as a collection</h3>
-              Four slots stand for the four elements. Completed sites show the sigil you earned, unknown ones stay
-              "???". You see how far you are without spoiling what comes next.
-            </li>
-            <li>
-              <h3>Whispers instead of waypoints</h3>
-              Instead of a map or quest marker, the entity leaves a cryptic hint. It keeps exploration open and keeps
-              the tone of the world intact.
-            </li>
-            <li>
-              <h3>Knowing where you are</h3>
-              The current element is the largest element on screen, set in its own colours. One glance is enough to
-              re-enter the game after a break.
-            </li>
-            <li>
-              <h3>Safe defaults</h3>
-              Continue comes first and is preselected, marked by the "&gt;" cursor. Restarting is secondary and needs a
-              confirmation that names the consequence plainly: all progress will be lost.
-            </li>
-            <li>
-              <h3>Translating the ritual into input</h3>
-              After each dialogue, a number pad asks for four numbers, one per row. The four slots show exactly how
-              many are still missing, and players can step back, correct or reset a single number before confirming
-              with "Done". The bridge from drawing to typing is the most delicate moment of the game.
-            </li>
-            <li>
-              <h3>A coherent look</h3>
-              Pixel type, dotted frames and a narrow palette echo early console menus and match the low-poly world, so
-              the interface feels like part of the game rather than a layer on top of it.
-            </li>
-          </ul>
-        </section>
-
-        <!-- 07 DESIGN DECISIONS -->
-        <section id="decisions" class="cs-section">
-          <p class="section-label">07 · Design decisions</p>
-          <h2>Making an old system playable.</h2>
-          <p>The concept's strength is also its risk: a thousand-year-old divination system, AI and resource extraction
-            can easily become confusing. These decisions keep it clear.</p>
-          <ul class="decisions">
-            <li>
-              <h3>The player never does the maths</h3>
-              Building geomantic figures takes rules and calculation. The game handles all of it, so players only do the
-              part that matters: drawing and counting.
-            </li>
-            <li>
-              <h3>Randomness from the hand, not the code</h3>
-              The input comes from the player's own unplanned marks. That keeps each reading personal and makes the
-              result feel earned.
-            </li>
-            <li>
-              <h3>Written, not generated</h3>
-              Every answer is authored and selected through a decision tree. In a game about AI refusing to serve, the
-              answers had to come from a human voice.
-            </li>
-            <li>
-              <h3>Short enough to repeat</h3>
-              10–15 minutes per reading turns replay into part of the concept. A new question means a new reading, not
-              a second attempt at the same game.
-            </li>
-            <li>
-              <h3>Working with AI</h3>
-              I designed the game, its world and its interface myself. The code for the interactive parts in Godot was
-              written with Claude, which let me build a playable game alone. The answers, the dialogues and every
-              decision about how the game behaves remain authored by me.
-            </li>
-          </ul>
-        </section>
-
-        <!-- 08 STATUS -->
-        <section id="status" class="cs-section">
-          <p class="section-label">08 · Status</p>
-          <h2>Built for exhibitions, heading to the browser.</h2>
-          <p>The game is in development and was created for an exhibition context with installative components. The next
-            step is a public web release, so anyone can play a reading at home.</p>
-          <h3>What playtesting showed</h3>
-          <p>At a game presentation at the Universität der Künste Berlin, two insights stood out. Players needed hints to
-            find their way, which is why the pause screen carries the "divine whispers". And the step from drawing in the
-            sand to entering the numbers has to be communicated more clearly. That handover is the focus of the next
-            iteration.</p>
-          <!-- CHECK: if the whispers came AFTER the presentation, keep the sentence; if they existed before, rephrase -->
-          <p>Sound design: <a href="https://www.instagram.com/ays.__.n" target="_blank" rel="noopener">Aysun</a>.</p>
-          <a href="overview.html" class="link-next-case">Back to portfolio &#x2192;</a>
-        </section>
-
+      <div>
+        <p>The game borrows this logic because it answers its own premise. Today's AI is built from what we pull out
+          of the ground. The game sends you back to that ground to ask your questions.</p>
+        <div class="note">
+          <strong>You don't need to know any of this to play.</strong> You draw the marks and count them; the game
+          does the calculation and the reading. Four levels, four rows each: by the end, you have drawn the sixteen
+          rows of a complete geomantic chart.
+        </div>
       </div>
+
+      <section id="gameplay" class="cs-section">
+        <h2>One reading, five steps.</h2>
+        <p>A playthrough works like a single divination. It takes 10 to 15 minutes and, like a tarot spread, is
+          meant to be repeated whenever you have a new question.</p>
+
+        <ol class="steps">
+          <li><span><strong>Ask.</strong> Before the game starts, you think of a personal question and keep it to
+              yourself.</span></li>
+          <li><span><strong>Search.</strong> You explore a site of resource extraction to find the AI entity hidden
+              there. Cryptic "divine whispers" in the pause screen guide the way.</span></li>
+          <li><span><strong>Draw.</strong> After speaking with the entity, you draw four rows of lines in the sand,
+              or on paper at home, without counting as you go.</span></li>
+          <li><span><strong>Report.</strong> You count each row and enter the four numbers. This completes one of
+              your four figures, and the site's sigil is yours.</span></li>
+          <li><span><strong>Receive.</strong> After all four sites, the game builds your full chart and gives you a
+              personal answer to your question.</span></li>
+        </ol>
+
+        <p>The answer is not generated by AI. It comes from a written decision tree, driven by the randomness of
+          your own hand. The machine in this game refuses to optimise or predict. Instead it gives you an impulse to
+          find the answer yourself.</p>
+      </section>
+
+      <figure class="media">
+        <div class="video-frame">
+          <video autoplay muted loop playsinline preload="metadata"
+            aria-label="Dialogue scene in the Water level: the AI entity speaks to the player.">
+            <source src="assets/eiltm_water_Level-convo.mp4" type="video/mp4">
+            <source src="assets/eiltm_water_Level-convo.mov" type="video/quicktime">
+          </video>
+        </div>
+        <figcaption>Dialogue with the AI entity in the Water level.</figcaption>
+      </figure>
+
+      <section id="formats" class="cs-section">
+        <h2>The same ritual, in an exhibition or at home.</h2>
+        <div class="cards">
+          <div>
+            <p class="card-type">Installation</p>
+            <h3>Sand</h3>
+            <p>In exhibitions, the game runs on a screen next to a physical sandbox. Players draw the lines with
+              their fingers, which slows them down and turns the input into a ritual others can watch.</p>
+          </div>
+          <div>
+            <p class="card-type">Web game</p>
+            <h3>Pen and paper</h3>
+            <p>At home, the game runs in the browser. Players draw their lines on a sheet of paper next to the
+              keyboard, in a private setting that suits a personal question.</p>
+          </div>
+        </div>
+        <p>Both versions run the same game. All it needs from the player is four numbers per level, so the ritual
+          can move from sand to paper without changing the code.</p>
+      </section>
+
+      <figure class="media">
+        <img src="assets/eiltm-setup.jpeg" loading="lazy" data-zoom
+          alt="The exhibition setup: a screen running the game next to a sandbox.">
+        <figcaption>The installation: drawing in the sand, then entering the count.</figcaption>
+      </figure>
+
+      <section id="levels" class="cs-section">
+        <h2>Four elements, four places where the digital world begins.</h2>
+        <p>Each level stands for one element of the geomantic figure and for one resource behind our digital
+          infrastructure.</p>
+      </section>
+
+      <figure class="media wide">
+        <img src="assets/eiltm_Four_levels.jpeg" loading="lazy" data-zoom
+          alt="The four levels: an oil refinery (Fire), a data centre (Air), submarine internet cables in a snowy forest (Water) and a rare earth mine with glowing stones (Earth).">
+      </figure>
+
+      <div>
+        <ul class="elements">
+          <li><span class="el">Fire</span>Oil refinery</li>
+          <li><span class="el">Air</span>Data centre</li>
+          <li><span class="el">Water</span>Submarine internet cables</li>
+          <li><span class="el">Earth</span>Rare earth mine</li>
+        </ul>
+        <p>The low-poly look with coarse, pixelated textures recalls early 3D games. It keeps the sites slightly
+          unreal and dreamlike, leaves room for imagination and keeps the computing cost low.</p>
+      </div>
+
+      <figure class="media">
+        <div class="video-frame">
+          <video autoplay muted loop playsinline preload="metadata"
+            aria-label="Level demo of the Fire level inside an oil refinery.">
+            <source src="assets/eiltm_Fire_Level-Demo.mp4" type="video/mp4">
+            <source src="assets/eiltm_Fire_Level-Demo.mov" type="video/quicktime">
+          </video>
+        </div>
+        <figcaption>Level demo: Fire, the oil refinery.</figcaption>
+      </figure>
+
+      <section id="interface" class="cs-section">
+        <h2>An interface that stays out of the ritual.</h2>
+        <p>During play, the screen stays almost empty: no map, no score, no timer. The only prompt is a short
+          "INTERACT" when you stand in front of an entity. Anything that would rush the player or turn the reading
+          into a task is left out. Orientation lives in the pause screen, and input happens on one dedicated screen
+          after each dialogue.</p>
+      </section>
+
+      <figure class="media">
+        <div class="media-pair">
+          <img src="assets/eiltm_Pause_Screen.jpeg" loading="lazy" data-zoom
+            alt="Pause screen showing the current stage WATER, a progress grid with the Earth sigil collected and three unknown slots, and a hint labelled Divine whispers.">
+          <img src="assets/eiltm_Pause_confirmation.jpeg" loading="lazy" data-zoom
+            alt="Confirmation dialog asking whether to restart the game, warning that all progress will be lost, with Continue selected.">
+        </div>
+        <figcaption>Pause screen and restart confirmation.</figcaption>
+      </figure>
+
+      <figure class="media">
+        <img src="assets/eiltm-number-input.jpeg" loading="lazy" data-zoom
+          alt="Input screen titled Geomancy, Enter your four numbers: four slots with the first filled with 4, a number pad, and buttons for reset, next and previous number, and Done.">
+        <figcaption>The input screen: four numbers per site.</figcaption>
+      </figure>
+
+      <div>
+        <ul class="decisions">
+          <li><h3>Progress as a collection</h3>Four slots stand for the four elements. Completed sites show the
+            sigil you earned; unknown ones stay "???". You see how far you are without spoiling what comes
+            next.</li>
+          <li><h3>Whispers instead of waypoints</h3>Instead of a map or quest marker, the entity leaves a cryptic
+            hint. It keeps exploration open and the tone of the world intact.</li>
+          <li><h3>Knowing where you are</h3>The current element is the largest thing on screen, in its own colours.
+            One glance is enough to get back into the game after a break.</li>
+          <li><h3>Safe defaults</h3>Continue comes first and is preselected, marked by the "&gt;" cursor.
+            Restarting is secondary and needs a confirmation that names the consequence plainly: all progress will
+            be lost.</li>
+          <li><h3>Translating the ritual into input</h3>After each dialogue, a number pad asks for four numbers, one
+            per row. The four slots show how many are still missing, and players can step back, correct or reset a
+            single number before confirming with "Done". The bridge from drawing to typing is the most delicate
+            moment of the game.</li>
+          <li><h3>A coherent look</h3>Pixel type, dotted frames and a narrow palette echo early console menus and
+            match the low-poly world, so the interface feels like part of the game rather than a layer on
+            top.</li>
+        </ul>
+      </div>
+
+      <section id="decisions" class="cs-section">
+        <h2>Making an old system playable.</h2>
+        <p>The concept's strength is also its risk: a thousand-year-old divination system, AI and resource
+          extraction can easily become confusing. These decisions keep it clear.</p>
+        <ul class="decisions">
+          <li><h3>The player never does the maths</h3>Building geomantic figures takes rules and calculation. The
+            game handles all of it, so players only do the part that matters: drawing and counting.</li>
+          <li><h3>Randomness from the hand, not the code</h3>The input comes from the player's own unplanned marks.
+            That keeps each reading personal and makes the result feel earned.</li>
+          <li><h3>Written, not generated</h3>Every answer is written and selected through a decision tree. In a
+            game about AI refusing to serve, the answers had to come from a human voice.</li>
+          <li><h3>Short enough to repeat</h3>10–15 minutes per reading makes replaying part of the concept. A new
+            question means a new reading, not a second attempt at the same game.</li>
+          <li><h3>Working with AI</h3>I designed the game, its world and its interface myself. The code for the
+            interactive parts in Godot was written with Claude, which let me build a playable game alone. The
+            answers, the dialogues and every decision about how the game behaves are written by me.</li>
+        </ul>
+      </section>
+
+      <section id="status" class="cs-section">
+        <h2>Built for exhibitions, heading to the browser.</h2>
+        <p>The game is in development and was made for an exhibition with installation elements. The next step is
+          a public web release, so anyone can play a reading at home.</p>
+        <h3>What playtesting showed</h3>
+        <p>At a game presentation at the Universität der Künste Berlin, two insights stood out. Players needed hints
+          to find their way, which is why the pause screen now carries the "divine whispers". And the step from
+          drawing in the sand to entering the numbers has to be communicated more clearly. That handover is the
+          focus of the next iteration.</p>
+      </section>
+
+      <footer class="cs-footer">
+        <a class="next-case" href="redesign-compute.html">
+          <span>Next case study</span>
+          <strong>IaaS Product Page: From Feature List to Customer Story<span class="arrow" aria-hidden="true">&#x2192;</span></strong>
+        </a>
+        <p class="cs-contact">Want to talk about this project?
+          <a href="mailto:philipp.dollinger@protonmail.com">philipp.dollinger@protonmail.com</a></p>
+      </footer>
+
     </div>
   </main>
 
-  <script>
-    // ——— LIGHTBOX ———
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightbox-img');
-    const lightboxClose = document.getElementById('lightbox-close');
-    let lastFocus = null;
-
-    document.querySelectorAll('.media-img img').forEach(img => {
-      img.tabIndex = 0;
-      const open = () => {
-        lastFocus = img;
-        lightboxImg.src = img.src;
-        lightboxImg.alt = img.alt;
-        lightbox.classList.add('active');
-        document.body.style.overflow = 'hidden';
-        lightboxClose.focus();
-      };
-      img.addEventListener('click', open);
-      img.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
-      });
-    });
-
-    function closeLightbox() {
-      lightbox.classList.remove('active');
-      document.body.style.overflow = '';
-      if (lastFocus) lastFocus.focus();
-    }
-
-    lightboxClose.addEventListener('click', e => { e.stopPropagation(); closeLightbox(); });
-    lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && lightbox.classList.contains('active')) closeLightbox();
-    });
-
-    // ——— VIDEO PAUSE CONTROLS (WCAG 2.2.2) ———
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    document.querySelectorAll('.video-frame').forEach(frame => {
-      const video = frame.querySelector('video');
-      const btn = document.createElement('button');
-      btn.className = 'video-toggle';
-      btn.type = 'button';
-      frame.appendChild(btn);
-
-      const update = () => {
-        btn.textContent = video.paused ? '▶ play' : '❚❚ pause';
-        btn.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
-      };
-
-      if (reduceMotion) {
-        video.removeAttribute('autoplay');
-        video.pause();
-      }
-
-      btn.addEventListener('click', () => {
-        video.paused ? video.play() : video.pause();
-      });
-      video.addEventListener('play', update);
-      video.addEventListener('pause', update);
-      update();
-    });
-
-    // ——— NAV TITLE EFFECT ———
-    const nav = document.getElementById('site-nav');
-    const navTitle = document.getElementById('nav-title');
-    const pageTitle = document.getElementById('page-title');
-
-    function updateNavTitle() {
-      const past = pageTitle.getBoundingClientRect().bottom < 48;
-      navTitle.classList.toggle('visible', past);
-      nav.classList.toggle('scrolled', past);
-    }
-
-    window.addEventListener('scroll', updateNavTitle, { passive: true });
-    updateNavTitle();
-
-    // ——— SIDEBAR SCROLLSPY ———
-    const indexLinks = document.querySelectorAll('.index-link');
-    const setActive = id => {
-      indexLinks.forEach(a => a.classList.toggle('active', a.dataset.target === id));
-    };
-
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if (entry.isIntersecting) setActive(entry.target.id); });
-    }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
-
-    indexLinks.forEach(link => {
-      const el = document.getElementById(link.dataset.target);
-      if (el) observer.observe(el);
-    });
-  </script>
-
+  <script src="case-study.js"></script>
 </body>
 
 </html>

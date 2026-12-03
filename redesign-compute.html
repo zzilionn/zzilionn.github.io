@@ -4,1159 +4,375 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Product Page Redesign for a Cloud Computing Service</title>
+  <title>IaaS Product Page Redesign – Philipp Dollinger</title>
+  <meta name="description" content="Case study: redesigning a European cloud provider's compute product page around customer outcomes. About 80 % less text, persona-guided server selection.">
+  <meta property="og:title" content="IaaS Product Page: From Feature List to Customer Story">
+  <meta property="og:description" content="Case study by Philipp Dollinger, UX designer and visual strategist.">
+  <meta property="og:image" content="assets/overview/thumb-compute.jpeg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
   <style>
-    /* ——— RESET & BASE ——— */
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    :root {
-      --bg: #EDF0F9;
-      --bg-left: #EDF0F9;
-      --text-h: #090C18;
-      --text-body: #2C2F3B;
-      --text-muted: #6A6E7C;
-      --accent: #3B68F5;
-      --dark-bg: #001533;
-      --dark-bg2: #00214A;
-      --border: #D2D8EA;
-      --white: #ffffff;
-      --tag-border: #C4CBDC;
-      --blockquote-l: #C4C9DB;
-
-      --nav-h: 48px;
-      --font-mono: 'Overpass Mono', monospace;
-      --font-sans: 'Overpass', system-ui, -apple-system, sans-serif;
-
-      /* layout offsets (designed for 1440px) */
-      --sidebar-l: 97px;
-      --sidebar-w: 145px;
-      --content-l: 280px;
-      /* sidebar-l + sidebar-w + ~38px gap */
-      --content-max: 620px;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--text-body);
-      font-size: 16px;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* left-column tint via fixed pseudo-element */
-    body::before {
-      content: '';
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: var(--content-l);
-      background: var(--bg-left);
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    @font-face {
-      font-family: 'Overpass';
-      src: url('/fonts/Overpass-Regular.ttf') format('truetype');
-      font-weight: 400;
-      font-style: normal;
-    }
-
-    @font-face {
-      font-family: 'Overpass Mono';
-      src: url('/fonts/OverpassMono-Regular.ttf') format('truetype');
-      font-weight: 500;
-      font-style: normal;
-    }
-
-    /* ——— MOBILE DISCLAIMER ——— */
-    .mobile-disclaimer {
-      display: none;
-    }
-
-    @media (max-width: 768px) {
-      .mobile-disclaimer {
-        display: block;
-        background: #FFF3E0;
-        color: #7A4A00;
-        font-family: var(--font-sans);
-        font-size: 15px;
-        line-height: 1.6;
-        padding: 20px 24px;
-        margin: calc(var(--nav-h) + 16px) 16px 0;
-        border-radius: 10px;
-        border: 1px solid #FFCC80;
-      }
-    }
-
-    /* ——— NAV ——— */
-    .site-nav {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: var(--nav-h);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 40px;
-      background: rgba(227, 231, 243, 0.7);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      z-index: 200;
-      border-bottom: 1px solid transparent;
-      transition: border-color 0.3s;
-    }
-
-    .site-nav.scrolled {
-      border-bottom-color: var(--border);
-    }
-
-    .nav-link {
-      font-size: 13px;
-      color: var(--accent);
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
-
-    .nav-link:hover {
-      text-decoration: underline;
-    }
-
-    .nav-title {
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 400;
-      color: var(--text-h);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.3s ease, transform 0.3s ease;
-      max-width: 45%;
-      text-align: center;
+    /* ——— PAGE ONLY: recreated stage of the redesigned product page ——— */
+    .stage {
+      position: relative;
       overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      min-height: 440px;
+      border-radius: var(--radius);
+      background: #001533;
+      color: #fff;
+    }
+
+    .stage-media { position: absolute; inset: 0; }
+
+    .stage-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, #001533 0%, rgba(0, 21, 51, 0.55) 38%, transparent 72%);
       pointer-events: none;
     }
 
-    .nav-title.visible {
-      opacity: 1;
-      transform: translateY(0);
+    .stage .video-toggle { z-index: 2; }
+
+    .stage-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
     }
 
-    /* ——— PAGE WRAPPER ——— */
-    .page {
+    .stage-copy {
       position: relative;
       z-index: 1;
-      max-width: 1440px;
-      margin: 0 auto;
+      padding: 56px 48px;
+      max-width: 520px;
     }
 
-    /* ——— HERO ——— */
-    .hero {
-      padding-top: calc(var(--nav-h) + 56px);
-      padding-bottom: 72px;
-      padding-left: var(--content-l);
-      padding-right: 80px;
+    .stage-product {
+      font-size: 14px;
+      color: #8fb6ff;
+      margin-bottom: 12px;
     }
 
-    .cs-label {
-      font-size: 12px;
-      color: var(--accent);
-      margin-bottom: 10px;
-      letter-spacing: 0.01em;
-    }
-
-    h1.page-title {
-      font-family: var(--font-mono);
-      font-size: clamp(18px, 2.4vw, 32px);
-      font-weight: 700;
-      color: var(--text-h);
-      line-height: 1.25;
-      margin-bottom: 22px;
-      max-width: var(--content-max);
-    }
-
-    .tag-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-
-    /* ——— COMMENT TAGS ——— */
-    .comment-tag {
-      display: table;
-      margin: 0 0 10px;
-      padding: 3px 12px;
-      border-radius: 100px;
-      border: 1px solid;
+    .stage-heading {
       font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 500;
-      line-height: 1.4;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .comment-tag--old {
-      color: #8F6A00;
-      background: rgba(255, 205, 60, 0.2);
-      border-color: rgba(255, 200, 40, 0.65);
-      box-shadow: 0 2px 8px rgba(255, 205, 60, 0.35);
-    }
-
-    .comment-tag--new {
-      color: #0A8A1E;
-      background: rgba(0, 220, 150, 0.2);
-      border-color: rgba(0, 200, 90, 0.6);
-      box-shadow: 0 2px 8px rgba(0, 220, 150, 0.4);
-    }
-
-    .tag {
-      border: 1px solid var(--tag-border);
-      border-radius: 100px;
-      padding: 3px 12px;
-      font-size: 12px;
-      color: var(--text-h);
-      background: transparent;
-    }
-
-    .tools-label {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .tag--tool {
-      border-color: rgba(59, 104, 245, 0.35);
-      background: rgba(59, 104, 245, 0.07);
-      color: var(--accent);
-    }
-
-    .hero-media {
-      margin-top: 28px;
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--dark-bg);
-      max-width: var(--content-max);
-      line-height: 0;
-    }
-
-    .hero-media img,
-    .hero-media video {
-      width: 100%;
-      display: block;
-      border-radius: 14px;
-    }
-
-    /* ——— INTRO KV ——— */
-    .intro-kv {
-      padding-left: var(--content-l);
-      padding-right: 80px;
-      padding-top: 16px;
-      padding-bottom: 72px;
-    }
-
-    .kv-item {
-      display: grid;
-      grid-template-columns: 100px 1fr;
-      gap: 20px;
-      max-width: var(--content-max);
-      padding: 28px 0;
-    }
-
-    .kv-key {
-      font-size: 12.5px;
-      color: var(--accent);
-      padding-top: 3px;
-      line-height: 1.4;
-    }
-
-    .kv-val {
-      font-size: 15px;
-      line-height: 1.7;
-      color: var(--text-body);
-    }
-
-    /* ——— CONTENT + SIDEBAR ——— */
-    .sections-wrap {
-      display: flex;
-      align-items: flex-start;
-      padding-left: var(--sidebar-l);
-      padding-right: 80px;
-      gap: 0;
-    }
-
-    .sections-wrap--first {
-      border-top: 1px solid var(--border);
-    }
-
-    .sidebar {
-      width: var(--sidebar-w);
-      min-width: var(--sidebar-w);
-      position: sticky;
-      top: calc(var(--nav-h) + 40px);
-      padding-right: 20px;
-      padding-top: 72px;
-    }
-
-    .index-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .index-link {
-      display: block;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      text-decoration: none;
-      padding: 3px 0;
-      transition: color 0.2s;
-      line-height: 1.4;
-    }
-
-    .index-link:hover {
-      color: var(--accent);
-    }
-
-    .index-link.active {
-      color: var(--accent);
-    }
-
-    /* ——— CONTENT SECTIONS ——— */
-    .sections-content {
-      max-width: var(--content-max);
-      padding-left: 38px;
-      padding-bottom: 100px;
-    }
-
-    .cs-section {
-      padding-top: 72px;
-      padding-bottom: 100px;
-
-      font-size: 16px;
-      line-height: 2;
-      color: var(--text-accent);
-
-    
-    }
-
-
-    h2 {
-      font-family: var(--font-mono);
-      font-size: clamp(15px, 1.7vw, 24px);
-      font-weight: 500;
-      color: var(--text-h);
-      line-height: 1.3;
-      margin-bottom: 20px;
-    }
-
-
-
-    .section-label {
-      font-size: 13px;
-      margin-bottom: 10px;
-      letter-spacing: 0.01em;
-      line-height: 1.4;
-      color: var(--accent);
-    }
-
-    .cs-blockquote {
-      position: relative;
-      background: var(--white);
-      border-radius: 8px;
-      padding: 14px 18px 28px 22px;
-      margin: 90px 0 0 0;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.7;
-      color: var(--text-muted);
-    }
-
-    .cs-blockquote::before {
-      content: '';
-      position: absolute;
-      bottom: 10px;
-      right: 14px;
-      width: 0;
-      height: 0;
-      border-left: 7px solid transparent;
-      border-right: 7px solid transparent;
-      border-top: 9px solid var(--blockquote-l);
-    }
-
-    .cs-blockquote::after {
-      content: '';
-      position: absolute;
-      left: 10px;
-      top: 12px;
-      bottom: 12px;
-      width: 2px;
-      background: var(--blockquote-l);
-      border-radius: 1px;
-    }
-
-    .tools-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      margin-top: -8px;
-    }
-
-    .tools-tag {
-      border: 1px solid var(--tag-border);
-      border-radius: 100px;
-      padding: 2px 11px;
-      font-size: 11.5px;
-      color: var(--text-h);
-    }
-
-    /* section images */
-    .media-img {
-      margin: 20px 0 28px;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #f0f2fa;
-      line-height: 0;
-    }
-
-    .media-img img {
-      width: 100%;
-      display: block;
-    }
-
-    .media-img--narrow {
-      max-width: 380px;
-    }
-
-    /* ——— DARK HERO / PRODUCT DEMO ——— */
-    .module-frame {
-      padding: 4%;
-      background-color: white;
-      border-radius: 8px;
-      margin-bottom: 40%;
-    }
-
-    .product-demo {
-      background: var(--dark-bg);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: stretch;
-      min-height: 460px;
-    }
-
-    .product-demo-content {
-      position: relative;
-      z-index: 3;
-      padding: 72px 0 72px calc(var(--sidebar-l) + var(--sidebar-w) + 38px);
-      max-width: 640px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 0;
-      flex-shrink: 0;
-    }
-
-    .demo-eyebrow {
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #5B9BFF;
-      margin-bottom: 14px;
       font-weight: 400;
+      font-size: clamp(26px, 3vw, 42px);
+      line-height: 1.18;
+      margin-bottom: 32px;
     }
 
-    h2.demo-heading {
-      font-family: var(--font-sans);
-      font-size: clamp(24px, 3.2vw, 46px);
-      font-weight: 300;
-      color: var(--white);
-      line-height: 1.2;
-      margin-bottom: 36px;
-      letter-spacing: -0.01em;
-    }
-
-    .demo-actions {
+    .stage-actions {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       gap: 12px;
     }
 
-    .btn-demo-primary {
-      background: #3B9BFF;
-      color: var(--white);
-      border: none;
-      border-radius: 100px;
-      padding: 12px 28px;
+    .stage-btn {
+      display: inline-block;
       font-size: 14px;
-      font-family: var(--font-sans);
-      cursor: default;
-      font-weight: 400;
+      border-radius: 100px;
+      padding: 11px 26px;
     }
 
-    .btn-demo-outline {
-      background: transparent;
-      color: var(--white);
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
-      border-radius: 100px;
-      padding: 11px 28px;
-      font-size: 14px;
-      font-family: var(--font-sans);
-      cursor: default;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .stage-btn--primary { background: #3b9bff; }
+    .stage-btn--outline { border: 1.5px solid rgba(255, 255, 255, 0.6); }
+
+    /* persona tab module */
+    .tab-demo {
+      position: relative;
+      aspect-ratio: 1308 / 500;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: linear-gradient(#02102b, #013d8f);
     }
 
-    .product-demo-media {
+    .tab-demo video {
       position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
+      left: 25%;
+      top: 5%;
+      width: 55%;
+      height: 80%;
+      object-fit: cover;
+      border-radius: var(--radius-s);
     }
 
-    .product-demo-media::before {
-      content: '';
+    .tab-demo img {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to right, var(--dark-bg) 0%, rgba(0, 21, 51, 0.5) 35%, transparent 70%);
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    .product-demo-media img,
-    .product-demo-media video {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: left center;
-      display: block;
+      z-index: 1;
     }
 
-    /* ——— PERSONA TABS (below dashboard demo, full container width) ——— */
-    .persona-tabs {
+    .personas {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      width: 100%;
       margin-top: 8px;
-      margin-bottom: 32px;
     }
 
-    .persona-tabs .persona-card {
+    .personas > div {
       border-radius: 10px;
-    }
-
-    /* ——— PERSONA CARDS (legacy, inside content column) ——— */
-    .persona-cards {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin: 28px 0;
-    }
-
-    .persona-card {
-      border-radius: 0;
-      padding: 22px 20px;
-    }
-
-    .persona-cards .persona-card {
-      border-radius: 10px;
-    }
-
-    .persona-card--active {
-      background: #B8CCEA;
-    }
-
-    .persona-card--inactive {
-      background: #DCE6F4;
-    }
-
-    .persona-card--blue {
-      background: #D2E0F5;
-    }
-
-    .persona-card--mid {
-      background: #E0EAFA;
-    }
-
-    .persona-card--dark {
-      background: #C8D9F2;
-    }
-
-    .persona-type {
-      font-size: 9.5px;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: #3B68F5;
-      margin-bottom: 8px;
-      font-weight: 500;
-    }
-
-    .persona-card h3 {
-      font-family: var(--font-sans);
-      font-size: 14.5px;
-      font-weight: 600;
-      color: var(--text-h);
-      margin-bottom: 10px;
-      line-height: 1.3;
-    }
-
-    .persona-card p {
-      font-size: 12.5px !important;
-      line-height: 1.6 !important;
-      color: var(--text-body) !important;
-      margin-bottom: 0 !important;
-    }
-
-    /* ——— OUTCOME LINK ——— */
-    .link-next-case {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--accent);
-      text-decoration: none;
+      padding: 20px;
+      background: #dce6f4;
       font-size: 14px;
-      margin-top: 10px;
+      line-height: 1.55;
+      color: var(--text);
     }
 
-    .link-next-case:hover {
-      text-decoration: underline;
-    }
+    .personas > div:first-child { background: #b8ccea; }
 
-    /* approach continuation after tab-demo */
-    .cs-section-cont {
-      padding-top: 40px;
-      padding-bottom: 0;
-    }
-
-    /* ——— DASHBOARD DEMO SECTION (wide, breaks content column) ——— */
-    .tab-demo-section {
-      padding-left: var(--content-l);
-      padding-right: 80px;
-      margin: 0 0 0;
-    }
-
-    .tab-demo {
-      position: relative;
-      width: 100%;
-      border-radius: 14px;
-      overflow: hidden;
-      background: linear-gradient(#02102B, #013D8F);
-      aspect-ratio: 1308 / 500;
-      margin: 20px 0 0;
-    }
-
-    .tab-demo-video {
-      position: absolute;
-      left: 25%;
-      right: 20%;
-      top: 5%;
-      bottom: 0;
-      object-fit: cover;
-      object-position: center;
-      display: block;
-      height: 80%;
-      border-radius: 8px;
-    }
-
-    .tab-demo-overlay {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 2;
-    }
-
-    /* ——— LIGHTBOX ——— */
-    .lightbox-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      z-index: 500;
-      align-items: center;
-      justify-content: center;
-    }
-    .lightbox-overlay.active {
-      display: flex;
-    }
-    .lightbox-img {
-      max-width: 80vw;
-      max-height: 80vh;
-      border-radius: 8px;
-      display: block;
-      object-fit: contain;
-    }
-    .lightbox-close {
-      position: fixed;
-      top: 24px;
-      right: 32px;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #fff;
-      font-family: var(--font-mono);
+    .personas .type {
       font-size: 12px;
-      padding: 6px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      letter-spacing: 0.03em;
-    }
-    .lightbox-close:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-    .media-img img,
-    .hero-media img {
-      cursor: zoom-in;
+      color: var(--accent);
+      margin-bottom: 6px;
     }
 
-    /* ——— RESPONSIVE ——— */
-    @media (max-width: 900px) {
-      :root {
-        --sidebar-l: 0px;
-        --content-l: 0px;
-      }
+    .personas h3 {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text-h);
+      margin-bottom: 8px;
+    }
 
-      body::before {
-        display: none;
-      }
-
-      .site-nav {
-        padding: 0 20px;
-      }
-
-      .hero {
-        padding-left: 24px;
-        padding-right: 24px;
-      }
-
-      .intro-kv {
-        padding-left: 24px;
-        padding-right: 24px;
-      }
-
-      .sections-wrap {
-        padding-left: 24px;
-        padding-right: 24px;
-      }
-
-      .sidebar {
-        display: none;
-      }
-
-      .sections-content {
-        padding-left: 0;
-      }
-
-      .product-demo-content {
-        padding-left: 28px;
-        padding-right: 28px;
-        max-width: 100%;
-      }
-
-      .product-demo-media {
-        width: 50%;
-        opacity: 0.4;
-      }
-
-      .persona-cards {
-        grid-template-columns: 1fr;
-      }
-
-      .tab-demo-section {
-        padding-left: 24px;
-        padding-right: 24px;
-      }
+    @media (max-width: 760px) {
+      .stage { min-height: 520px; align-items: flex-end; }
+      .stage-media::after { background: linear-gradient(to top, #001533 20%, rgba(0, 21, 51, 0.5) 60%, transparent); }
+      .stage-copy { padding: 32px 24px; }
+      .personas { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 
-<body>
+<body class="theme-cloud">
 
-  <!-- ——— LIGHTBOX ——— -->
-  <div class="lightbox-overlay" id="lightbox">
-    <button class="lightbox-close" id="lightbox-close">&#x2715; close</button>
-    <img class="lightbox-img" id="lightbox-img" src="" alt="">
-  </div>
+  <a class="skip-link" href="#content">Skip to content</a>
 
-  <!-- ——— STICKY NAV ——— -->
-  <nav class="site-nav" id="site-nav">
-    <a href="overview.html" class="nav-link">&#x2190; overview</a>
-    <span class="nav-title" id="nav-title">Product Page Redesign for a Cloud Computing Service</span>
-    <a href="bust-a-bustle.html" class="nav-link">next case study &#x2192;</a>
+  <nav class="site-nav" aria-label="Portfolio">
+    <a href="overview.html" class="nav-link">&#x2190; Portfolio</a>
+    <span class="nav-title" aria-hidden="true">IaaS Product Page: From Feature List to Customer Story</span>
+    <a href="pricing-table.html" class="nav-link">Next: Pricing Table &#x2192;</a>
   </nav>
 
-  <div class="mobile-disclaimer">Due to the nature of the images presented on this page, it is highly advised to view
-    this portfolio on a desktop screen. Thank you!</div>
-
-  <div class="page">
+  <main id="content">
 
     <!-- ——— HERO ——— -->
-    <section class="hero">
-      <p class="cs-label">Case Study</p>
-      <h1 class="page-title" id="page-title">Product Page Redesign for a Cloud Computing Service</h1>
-      <div class="tag-row">
-        <span class="tag">Product Design</span>
-        <span class="tag">Graphic Design</span>
-        <span class="tag">Animation</span>
-      </div>
-      <div class="tag-row">
-        <span class="tools-label">Tools used</span>
-        <span class="tag tag--tool">Figma</span>
-        <span class="tag tag--tool">Blender</span>
-        <span class="tag tag--tool">Claude</span>
-      </div>
-      <div class="hero-media">
-        <video autoplay muted loop playsinline>
-          <source src="assets/3d-anim.mp4" type="video/mp4">
-        </video>
-      </div>
+    <header class="hero cs-grid">
+      <h1>IaaS Product Page: From Feature List to Customer Story</h1>
+      <p class="lede">A redesign of a European cloud provider's core compute product page, rebuilt around what
+        buyers need to decide rather than everything the product can do.</p>
+
+      <dl class="facts">
+        <div><dt>Role</dt><dd>UX and visual design, solo</dd></div>
+        <div><dt>Timeframe</dt><dd>5 weeks, alongside other work</dd></div>
+        <div><dt>Status</dt><dd>Concept; persona tab module shipped</dd></div>
+        <div><dt>Tools</dt><dd>Figma, Blender, Claude</dd></div>
+      </dl>
+
+      <ul class="tags" aria-label="Disciplines">
+        <li>Product Design</li>
+        <li>Graphic Design</li>
+        <li>Animation</li>
+      </ul>
+
+      <figure class="media hero-media wide">
+        <div class="stage">
+          <div class="stage-media video-frame">
+            <video autoplay muted loop playsinline poster="assets/overview/thumb-compute.jpeg"
+              aria-label="Redesigned stage: headline 'Your infrastructure. Your rules. No lock-in.' with sign-up and live demo buttons, next to a looping 3D animation of server blocks.">
+              <source src="assets/3d-anim.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="stage-copy" aria-hidden="true">
+            <p class="stage-product">Compute Engine</p>
+            <p class="stage-heading">Ihre Infrastruktur. Ihre&nbsp;Regeln.<br>Kein Lock-in.</p>
+            <div class="stage-actions">
+              <span class="stage-btn stage-btn--primary">Jetzt registrieren</span>
+              <span class="stage-btn stage-btn--outline">Live-Demo ausprobieren &#x2192;</span>
+            </div>
+          </div>
+        </div>
+        <figcaption><span class="badge badge--after">Redesign</span>The new stage. A 3D animation built in Blender
+          replaces the static illustration and gives the product a sense of scale without extra copy. Original UI
+          in German.</figcaption>
+      </figure>
+    </header>
+
+    <!-- ——— SUMMARY ——— -->
+    <section class="summary cs-grid" aria-label="Summary">
+      <dl>
+        <div class="summary-row">
+          <dt>Problem</dt>
+          <dd>The page listed features instead of answering buyers' questions: dense, hard to navigate and hard to
+            tell apart from the big hyperscalers.</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Approach</dt>
+          <dd>A benefit-first structure that pulls existing tools, like the live demo and the price calculator, into
+            the page and guides buyers through customer personas.</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Outcome</dt>
+          <dd>A handoff-ready prototype for desktop and mobile with about 80&nbsp;% less text. The persona tab module
+            is live on the product page.</dd>
+        </div>
+      </dl>
     </section>
 
-    <!-- ——— INTRO KV ——— -->
-    <section class="intro-kv">
-      <div class="kv-item">
-        <span class="kv-key">Background</span>
-        <p class="kv-val">A leading European cloud provider needed a redesign of their core IaaS product page to better
-          communicate a complex offering to a diverse B2B audience.</p>
-      </div>
-      <div class="kv-item">
-        <span class="kv-key">Problem</span>
-        <p class="kv-val">The existing page was feature-oriented rather than customer-oriented — dense, difficult to
-          navigate, and failing to differentiate against major hyperscalers.</p>
-      </div>
-      <div class="kv-item">
-        <span class="kv-key">Approach</span>
-        <p class="kv-val">I redesigned the page around customer outcomes, introducing a benefit-first structure,
-          interactive tools, customer personas, and product previews to guide purchase decisions.</p>
-      </div>
-      <div class="kv-item">
-        <span class="kv-key">Outcome</span>
-        <p class="kv-val">A high-fidelity prototype with desktop and mobile, localisation, and annotated components
-          ready for developer handoff.</p>
-      </div>
-    </section>
+    <!-- ——— BODY ——— -->
+    <div class="cs-grid cs-body">
 
-    <!-- ——— CONTENT + SIDEBAR ——— -->
-    <div class="sections-wrap sections-wrap--first">
+      <nav class="toc" aria-label="On this page">
+        <ul>
+          <li><a href="#problem">Problem</a></li>
+          <li><a href="#audit">Audit</a></li>
+          <li><a href="#workflow">Workflow</a></li>
+          <li><a href="#approach">Approach</a></li>
+          <li><a href="#outcome">Outcome</a></li>
+        </ul>
+      </nav>
 
-      <!-- sticky index -->
-      <aside class="sidebar">
-        <nav class="index-nav" id="index-nav">
-          <a href="#background" class="index-link" data-target="background">Background</a>
-          <a href="#problem" class="index-link" data-target="problem">Problem</a>
-          <a href="#audit" class="index-link" data-target="audit">Audit</a>
-          <a href="#workflow" class="index-link" data-target="workflow">Workflow</a>
-          <a href="#approach" class="index-link" data-target="approach">Approach</a>
-          <a href="#outcome" class="index-link" data-target="outcome">Outcome</a>
-        </nav>
-      </aside>
+      <section id="problem" class="cs-section">
+        <h2>A page that talked past its users.</h2>
+        <p>The existing page was organised around features, not customers. Dense pricing tables, long text blocks
+          and generic illustrations left visitors guessing what the product does, who it is for and why it is worth
+          choosing over a hyperscaler.</p>
+        <p>The audience ranges from developers to IT decision-makers in mid-sized companies. The page served
+          neither group well.</p>
+      </section>
 
-      <div class="sections-content">
+      <figure class="media">
+        <img src="assets/pre-redesign.png" loading="lazy" data-zoom
+          alt="Old design: a dense pricing table next to a generic feature card with an abstract illustration.">
+        <figcaption><span class="badge badge--before">Before</span>Typical modules of the old page. None of them
+          told a benefit-driven story, so each became a target of the redesign.</figcaption>
+      </figure>
 
-        <!-- BACKGROUND -->
-        <section id="background" class="cs-section">
-          <p class="section-label">Background</p>
-          <h2>Starting point.</h2>
-          <p>A leading European cloud and hosting provider needed a full redesign of their core cloud infrastructure
-            product page to better communicate a complex IaaS offering to a diverse B2B audience — from developers to IT
-            decision-makers in mid-sized enterprises.</p>
-        </section>
+      <section id="audit" class="cs-section">
+        <h2>Finding what was already there.</h2>
+        <p>Before sketching a single screen, I mapped the existing product ecosystem: all data, features and
+          interactive tools scattered across subpages, documentation and support pages.</p>
+        <p>The key finding: the product already had compelling resources, including a live demo, an interactive
+          pricing calculator and a browser-based configuration interface. Most of them were buried behind indirect
+          navigation or not linked from the product page at all.</p>
+        <p>So instead of creating new material, the redesign surfaces these assets in the page flow. The pricing
+          calculator gets entry points based on persona profiles, and the live demo becomes an early touchpoint, so
+          potential customers can try the product before signing up.</p>
+      </section>
 
-        <!-- PROBLEM -->
-        <section id="problem" class="cs-section">
-          <p class="section-label">Problem</p>
-          <h2>A page that talked past its users.</h2>
-          <p>The existing page was feature-oriented rather than customer-oriented: a lot of dense pricing tables, dense
-            text blocks, generic illustrations, and no clear narrative made it difficult for users to understand what
-            the product does, who it's for, and why it's worth choosing over major hyperscalers.</p>
-          <blockquote class="cs-blockquote"><span class="comment-tag comment-tag--old">Old design</span>Exemplary modules and design elements prior to the redesign, which did not
-            support a benefit driven storytelling and which I targeted during the process for a better user experience.
-          </blockquote>
-          <div class="media-img">
-            <img src="assets/pre-redesign.png"
-              alt="Old design: dense pricing table and generic feature card">
-          </div>
-        </section>
+      <figure class="media media--narrow">
+        <img src="assets/mapping.png" loading="lazy" data-zoom
+          alt="Flowchart of the product page and the hidden resources elsewhere on the company website.">
+        <figcaption>The product page as a flowchart, with the hidden resources from the wider company website.
+          Condensed to the resources I brought into the new page.</figcaption>
+      </figure>
 
-        <!-- AUDIT -->
-        <section id="audit" class="cs-section">
-          <p class="section-label">Audit</p>
-          <h2>Finding what was already there.</h2>
-          <p>Before sketching a single screen, I mapped the existing product ecosystem: all data, features, and
-            interactive tools scattered across subpages, documentation, and support pages. A key finding was that the
-            product already had genuinely compelling resources — a live demo, an interactive pricing calculator, a
-            browser-based configuration interface — but most were buried behind indirect navigation or not linked from
-            the product page at all. Rather than creating from scratch, the design response was to surface these
-            existing assets directly in the page flow: embedding the pricing calculator with accessible entry points
-            based on persona profiles, and integrating the product demo as an early touchpoint so potential customers
-            could experience the product before ever signing up.</p>
-          <blockquote class="cs-blockquote">I mapped the page out as a flowchart and the relevant »hidden« ressources
-            relevant for the product in the larger webpage of the company. This mapping is condensed to the specific
-            resources I targeted to implement them into this product page.</blockquote>
-          <div class="media-img media-img--narrow">
-            <img src="assets/mapping.png"
-              alt="Product page sitemap / resource flowchart">
-          </div>
-        </section>
+      <section id="workflow" class="cs-section">
+        <h2>Paper first, pixels second.</h2>
+        <p>I started on paper, sketching the information architecture and the logic of each section, then moved to
+          Figma for low-fidelity wireframes. From there the prototype grew in iterations.</p>
+        <p>The 3D animation for the stage at the top of this page was built in Blender, for a depth and movement a
+          flat illustration could not deliver. Icons, feature graphics and 2D micro-animations were made directly in
+          Figma, so the motion language stays consistent across the page and grounded in the existing design
+          system.</p>
+      </section>
 
-        <!-- WORKFLOW -->
-        <section id="workflow" class="cs-section">
-          <p class="section-label">Workflow</p>
-          <h2>Paper first, pixels second.</h2>
-          <div class="tools-row">
-            <span class="tools-tag tag--tool">Figma</span>
-            <span class="tools-tag tag--tool">Blender</span>
-          </div>
-          <p>The design process started analog: Sketching the information architecture and section logic on paper before
-            moving into Figma for low-fidelity wireframing. From there, the prototype was built up iteratively: the
-            stage 3D animation was created in Blender to achieve the depth and visual dynamism a flat illustration
-            couldn't deliver. Icons, feature graphics, and 2D micro-animations were then produced directly in Figma,
-            keeping the motion language consistent across the page and grounded in the existing design system.</p>
-          <blockquote class="cs-blockquote"><span class="comment-tag comment-tag--new">Redesign</span>The stage redesign replaces a static illustration with a 3D animation built
-            in Blender — giving the product a sense of scale and technical depth without added copy.</blockquote>
-        </section>
+      <section id="approach" class="cs-section">
+        <h2>Rebuilding around the customer.</h2>
+        <p>I began with a competitive analysis of five cloud providers, which I structured with the help of Claude
+          for a thorough comparison. Then I restructured the information architecture around customer outcomes: a
+          benefit-first stage, a bento grid of advantages, an inline price calculator with preset examples, an
+          interactive product preview and a tab-based server selector built on real customer personas.</p>
+        <p>To keep the implementation simple, as the brief asked, everything uses the company's existing design
+          library.</p>
+      </section>
 
-      </div><!-- /sections-content -->
-    </div><!-- /sections-wrap -->
-
-    <!-- ——— PRODUCT DEMO (WORKFLOW MEDIA) ——— -->
-    <section class="product-demo">
-      <div class="product-demo-content">
-        <p class="demo-eyebrow">Compute Engine</p>
-        <h2 class="demo-heading">Ihre Infrastruktur. Ihre&nbsp;Regeln.<br>Kein Lock-in.</h2>
-        <div class="demo-actions">
-          <button class="btn-demo-primary">Jetzt registrieren</button>
-          <button class="btn-demo-outline">Live-Demo ausprobieren &#x2192;</button>
+      <figure class="media wide">
+        <div class="tab-demo">
+          <video autoplay muted loop playsinline preload="metadata">
+            <source src="assets/devflow-dashboard-animated-v1.mp4" type="video/mp4">
+          </video>
+          <img src="assets/overlay-dashboard-v2.png" alt="" loading="lazy">
         </div>
-      </div>
-      <div class="product-demo-media">
-        <video autoplay muted loop playsinline>
-          <source src="assets/3d-anim.mp4" type="video/mp4">
-        </video>
-      </div>
-    </section>
-
-    <!-- ——— APPROACH (text + blockquote before demo) ——— -->
-    <div class="sections-wrap">
-      <aside class="sidebar">
-        <nav class="index-nav">
-          <a href="#background" class="index-link" data-target="background">Background</a>
-          <a href="#problem" class="index-link" data-target="problem">Problem</a>
-          <a href="#audit" class="index-link" data-target="audit">Audit</a>
-          <a href="#workflow" class="index-link" data-target="workflow">Workflow</a>
-          <a href="#approach" class="index-link" data-target="approach">Approach</a>
-          <a href="#outcome" class="index-link" data-target="outcome">Outcome</a>
-        </nav>
-      </aside>
-      <div class="sections-content">
-        <section id="approach" class="cs-section">
-          <p class="section-label">Approach</p>
-          <h2>Rebuilding around the customer.</h2>
-          <div class="tools-row">
-            <span class="tools-tag tag--tool">Figma</span>
-            <span class="tools-tag tag--tool">Claude</span>
+        <div class="personas" aria-label="Persona tabs of the module, original German copy">
+          <div>
+            <p class="type">vCPU</p>
+            <h3 lang="de">Startup &amp; Entwicklung</h3>
+            <p lang="de">Sie entwickeln und testen neue Features: vCPU-Server wachsen flexibel mit Ihrem Projekt und
+              werden nur dann berechnet, wenn sie laufen.</p>
           </div>
-          <p>I started with a competitive research across five cloud providers, which I structured with the help of
-            Claude for a thorough comparison. Then followed a restructuring of information architecture: I redesigned
-            the page around customer outcomes — introducing a benefit-first hero, a bento-grid advantage section, an
-            inline price calculator with pre-configured examples, an interactive product preview, and a tab-based
-            server-type selector with real customer personas to guide purchase decisions. In order to keep the
-            implementation simple and in regards to the brief, I used the current design library of the company.</p>
-          <blockquote class="cs-blockquote"><span class="comment-tag comment-tag--new">Redesign</span>A preexisting tab module, redesigned around real customer personas. Users
-            select their workload type — Startup, Online Shop, or Mid-size Production — and the interface surfaces the
-            right server configuration without requiring technical knowledge upfront.</blockquote>
-        </section>
-      </div>
+          <div>
+            <p class="type">vCPU + Dedicated Core</p>
+            <h3 lang="de">Online-Shop &amp; Skalierung</h3>
+            <p lang="de">Ihr Shop läuft täglich auf vCPU-Servern. Bei Traffic-Spitzen sichert ein
+              Dedicated-Core-Server Checkout und Datenbank zuverlässig ab.</p>
+          </div>
+          <div>
+            <p class="type">Dedicated Core</p>
+            <h3 lang="de">Mittelstand &amp; Produktion</h3>
+            <p lang="de">Für ERP, Kundendatenbank und geschäftskritische Systeme garantiert der Dedicated-Core-Server
+              konstante Leistung, ausschließlich für Sie.</p>
+          </div>
+        </div>
+        <figcaption><span class="badge badge--after">Shipped</span>An existing tab module, redesigned around three
+          customer personas and now live. Visitors pick their workload (startup, online shop or mid-sized
+          production) and see the matching server configuration without needing technical knowledge first.
+          Original copy in German.</figcaption>
+      </figure>
+
+      <figure class="media media--framed">
+        <div class="frame">
+          <img src="assets/bento-module.png" loading="lazy" data-zoom
+            alt="Bento grid of benefit cards: security, control and performance, each with an icon and a short line.">
+        </div>
+        <figcaption><span class="badge badge--after">Redesign</span>Benefit-first visual language. Icons and
+          illustrations carry the content and replace dense feature lists with short, customer-oriented
+          messages.</figcaption>
+      </figure>
+
+      <figure class="media media--framed">
+        <div class="frame">
+          <img src="assets/calculator.png" loading="lazy" data-zoom
+            alt="Inline pricing calculator with persona-based presets.">
+        </div>
+        <figcaption><span class="badge badge--after">Redesign</span>The calculator now appears earlier on the page
+          and opens with persona-based presets, so first-time visitors don't start from a blank
+          configuration.</figcaption>
+      </figure>
+
+      <section id="outcome" class="cs-section">
+        <h2>From brief to handoff-ready.</h2>
+        <p>The brief asked for a product page that makes the offering more tangible, more accessible to
+          non-technical buyers and much less dense. The redesign answers each point:</p>
+        <ul class="decisions">
+          <li><h3>About 80&nbsp;% less text</h3>Illustrations, icons and motion carry the concepts that long
+            paragraphs used to explain.</li>
+          <li><h3>Product earlier and more often</h3>The live demo and calculator appear in the page flow, with
+            guided entry points instead of links to subpages.</li>
+          <li><h3>Benefits before features</h3>A benefit-first structure replaces the former feature inventory.</li>
+          <li><h3>Ready for development</h3>A high-fidelity prototype for desktop and mobile, localised, with
+            annotated components. The persona tab module is already live.</li>
+        </ul>
+      </section>
+
+      <footer class="cs-footer">
+        <a class="next-case" href="pricing-table.html">
+          <span>Next case study</span>
+          <strong>Domain Pricing Table: Making the First-Year Price Findable<span class="arrow" aria-hidden="true">&#x2192;</span></strong>
+        </a>
+        <p class="cs-contact">Want to talk about this project?
+          <a href="mailto:philipp.dollinger@protonmail.com">philipp.dollinger@protonmail.com</a></p>
+      </footer>
+
     </div>
+  </main>
 
-    <!-- ——— DASHBOARD DEMO (wide, outside content column) ——— -->
-    <div class="tab-demo-section">
-      <div class="tab-demo">
-        <video class="tab-demo-video" autoplay muted loop playsinline>
-          <source src="assets/devflow-dashboard-animated-v1.mp4"
-            type="video/mp4">
-        </video>
-        <img src="assets/overlay-dashboard-v2.png" class="tab-demo-overlay"
-          alt="DevFlow dashboard: tab module with persona selector">
-      </div>
-      <div class="persona-tabs">
-        <div class="persona-card persona-card--active">
-          <p class="persona-type">vCPU</p>
-          <h3>Startup &amp; Entwicklung</h3>
-          <p>Sie entwickeln und testen neue Features: vCPU-Server wachsen flexibel mit Ihrem Projekt und werden nur
-            dann berechnet, wenn sie laufen.</p>
-        </div>
-        <div class="persona-card persona-card--inactive">
-          <p class="persona-type">vCPU + Dedicated Core</p>
-          <h3>Online-Shop &amp; Skalierung</h3>
-          <p>Ihr Shop läuft täglich auf vCPU-Servern — bei Traffic-Spitzen sichert ein Dedicated-Core-Server
-            Checkout und Datenbank zuverlässig ab.</p>
-        </div>
-        <div class="persona-card persona-card--inactive">
-          <p class="persona-type">Dedicated Core</p>
-          <h3>Mittelstand &amp; Produktion</h3>
-          <p>Für ERP, Kundendatenbank und geschäftskritische Systeme garantiert der Dedicated-Core-Server konstante
-            Leistung — ausschließlich für Sie.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- ——— APPROACH (continued) + OUTCOME ——— -->
-    <div class="sections-wrap">
-      <aside class="sidebar">
-        <nav class="index-nav">
-          <a href="#background" class="index-link" data-target="background">Background</a>
-          <a href="#problem" class="index-link" data-target="problem">Problem</a>
-          <a href="#audit" class="index-link" data-target="audit">Audit</a>
-          <a href="#workflow" class="index-link" data-target="workflow">Workflow</a>
-          <a href="#approach" class="index-link" data-target="approach">Approach</a>
-          <a href="#outcome" class="index-link" data-target="outcome">Outcome</a>
-        </nav>
-      </aside>
-      <div class="sections-content">
-
-        <div class="cs-section-cont">
-          <blockquote class="cs-blockquote"><span class="comment-tag comment-tag--new">Redesign</span>Benefit-first visual language: icons and illustrations carry the content
-            load, replacing dense feature lists with scannable, customer-oriented messaging.</blockquote>
-
-          <!-- Benefit bento grid (graphic) -->
-          <div class="media-img module-frame">
-            <img src="assets/bento-module.png"
-              alt="Benefit cards: security, control, and performance">
-          </div>
-
-          <blockquote class="cs-blockquote"><span class="comment-tag comment-tag--new">Redesign</span>The calculator surfaces earlier in the page and opens with persona-based
-            presets, removing the friction of a blank-slate configuration for first-time visitors.</blockquote>
-
-          <!-- Configurator (graphic) -->
-          <div class="media-img module-frame">
-            <img src="assets/calculator.png" alt="Inline pricing configurator">
-          </div>
-        </div>
-
-        <!-- OUTCOME -->
-        <section id="outcome" class="cs-section">
-          <p class="section-label">Outcome</p>
-          <h2>From brief to handoff-ready.</h2>
-          <p>The brief asked for a product page that made the offering more tangible, more accessible to non-technical
-            buyers, and significantly less dense. The redesign answers each of those points directly: product
-            demonstrations appear earlier and more frequently, guided by interactive entry points rather than buried in
-            subpages. Text was reduced by roughly 80%, with illustrations, icons, and motion carrying the conceptual
-            weight instead. A benefit-first structure replaces the previous feature inventory, and animations add
-            engagement where static layouts previously lost attention. The result is a high-fidelity prototype — desktop
-            and mobile, localised, with annotated components ready for developer handoff — that positions the product
-            for an audience ranging from developers to first-time cloud buyers.</p>
-          <a href="bust-a-bustle.html" class="link-next-case">Read the next case study &#x2192;</a>
-        </section>
-
-      </div>
-    </div>
-
-  </div><!-- /page -->
-
-  <script>
-    // ——— LIGHTBOX ———
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightbox-img');
-    const lightboxClose = document.getElementById('lightbox-close');
-
-    document.querySelectorAll('.media-img img, .hero-media img').forEach(img => {
-      img.addEventListener('click', () => {
-        lightboxImg.src = img.src;
-        lightboxImg.alt = img.alt;
-        lightbox.classList.add('active');
-        document.body.style.overflow = 'hidden';
-      });
-    });
-
-    function closeLightbox() {
-      lightbox.classList.remove('active');
-      document.body.style.overflow = '';
-    }
-
-    lightboxClose.addEventListener('click', e => { e.stopPropagation(); closeLightbox(); });
-    lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
-
-    // ——— NAV TITLE EFFECT ———
-    const nav = document.getElementById('site-nav');
-    const navTitle = document.getElementById('nav-title');
-    const pageTitle = document.getElementById('page-title');
-    const NAV_H = 48;
-
-    function updateNavTitle() {
-      const bottom = pageTitle.getBoundingClientRect().bottom;
-      const past = bottom < NAV_H;
-      navTitle.classList.toggle('visible', past);
-      nav.classList.toggle('scrolled', past);
-    }
-
-    window.addEventListener('scroll', updateNavTitle, { passive: true });
-    updateNavTitle();
-
-    // ——— SIDEBAR SCROLLSPY ———
-    const sections = ['background', 'problem', 'audit', 'workflow', 'approach', 'outcome'];
-    const indexLinks = document.querySelectorAll('.index-link');
-
-    const setActive = (id) => {
-      indexLinks.forEach(a => {
-        a.classList.toggle('active', a.dataset.target === id);
-      });
-    };
-
-    const sectionObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          setActive(entry.target.id);
-        }
-      });
-    }, {
-      rootMargin: '-30% 0px -60% 0px',
-      threshold: 0
-    });
-
-    sections.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) sectionObserver.observe(el);
-    });
-
-    // ——— SMOOTH SCROLL FOR INDEX LINKS ———
-    document.querySelectorAll('.index-link').forEach(link => {
-      link.addEventListener('click', e => {
-        e.preventDefault();
-        const target = document.getElementById(link.dataset.target);
-        if (target) {
-          const offset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) + 32;
-          const top = target.getBoundingClientRect().top + window.scrollY - offset;
-          window.scrollTo({ top, behavior: 'smooth' });
-        }
-      });
-    });
-  </script>
-
+  <script src="case-study.js"></script>
 </body>
 
 </html>

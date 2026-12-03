@@ -4,60 +4,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Philipp Dollinger – Portfolio</title>
+  <title>Philipp Dollinger – UX Designer and Visual Strategist</title>
+  <meta name="description" content="Philipp Dollinger, UX designer and visual strategist. Case studies in product design, information architecture and game design, plus music videos and CGI.">
+  <meta property="og:title" content="Philipp Dollinger – UX Designer and Visual Strategist">
+  <meta property="og:description" content="Case studies in product design, information architecture and game design, plus music videos and CGI.">
+  <meta property="og:image" content="assets/overview/thumb-compute.jpeg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
   <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    :root {
-      --font-mono:   'Overpass Mono', monospace;
-      --font-sans:   'IBM Plex Sans Condensed', system-ui, -apple-system, sans-serif;
-      --blue-accent: #3f56ec;
-      --pink-accent: #e629e9;
-      --tool-color:  #713285;
-      --card-bg:     #f2faff;
-      --card-shadow: 0px 1px 10px rgba(31, 0, 90, 0.2);
-    }
-
-    @font-face {
-      font-family: 'Overpass Mono';
-      src: url('/fonts/OverpassMono-Medium.ttf') format('truetype');
-      font-weight: 500;
-      font-style: normal;
-    }
-
-    @font-face {
-      font-family: 'IBM Plex Sans Condensed';
-      src: url('/fonts/IBMPlexSans_Condensed-Regular.ttf') format('truetype');
-      font-weight: 400;
-      font-style: normal;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
     body {
-      font-family: var(--font-sans);
       min-height: 100vh;
       background: linear-gradient(to bottom, #0c3dc2 0%, #e8feff 49%, #c1f0ff 100%);
       background-attachment: fixed;
-      -webkit-font-smoothing: antialiased;
+      color: #0b0e1a;
     }
 
-
-    /* ——— PAGE LAYOUT ——— */
+    /* ——— LAYOUT ——— */
     .page {
       display: grid;
-      grid-template-columns: 380px 1fr;
-      min-height: 100vh;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 56px;
       max-width: 1260px;
       margin: 0 auto;
-      padding: 0 48px 80px 52px;
-      gap: 48px;
+      padding: 0 48px 96px;
     }
 
     /* ——— LEFT: INTRO ——— */
@@ -66,244 +35,665 @@
       top: 0;
       height: 100vh;
       display: flex;
-      align-items: flex-start;
-      padding-top: 44px;
-    }
-
-    .intro-text {
-      font-size: 26px;
-      line-height: 1.45;
+      flex-direction: column;
+      gap: 40px;
+      padding-top: 48px;
       color: #fff;
     }
 
-    .intro-text .t-light {
-      font-weight: 300;
+    .intro-text {
+      font-weight: 400;
+      font-size: 26px;
+      line-height: 1.4;
+      text-wrap: pretty;
     }
 
-    .intro-text .t-bold-italic {
+    .intro-text strong {
       font-weight: 600;
       font-style: italic;
     }
 
-    /* ——— RIGHT: CARDS ——— */
-    .cards {
+    .intro-sub {
+      font-size: 17px;
+      line-height: 1.55;
+      color: #2c2f3b;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #d2d8ea;
+    }
+
+    .intro-panel {
       display: flex;
       flex-direction: column;
       gap: 20px;
-      padding-top: 44px;
-      padding-bottom: 20px;
-    }
-
-    /* ——— CARD ——— */
-    .card {
-      background: var(--card-bg);
+      background: rgba(242, 250, 255, 0.9);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
       border-radius: 16px;
-      box-shadow: var(--card-shadow);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-      text-decoration: none;
-      color: inherit;
-      cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 1px 10px rgba(31, 0, 90, 0.16);
+      padding: 20px 22px;
+      color: #0b0e1a;
     }
 
-    .card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0px 6px 24px rgba(31, 0, 90, 0.28);
-    }
+    .intro-panel .intro-nav { padding-bottom: 18px; border-bottom: 1px solid #d2d8ea; }
 
-    .card-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .card-header {
+    .intro-nav ul {
+      list-style: none;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
-    .card-label {
-      font-family: var(--font-sans);
-      font-size: 14px;
-      line-height: 26px;
-    }
-
-    .card-title {
+    .intro-nav a {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
       font-family: var(--font-mono);
-      font-size: 20px;
-      font-weight: 500;
-      color: #000;
-      line-height: normal;
+      font-size: 15px;
+      color: #2f55d9;
+      text-decoration: none;
+      padding: 3px 0;
     }
 
-    .tag-row {
+    .intro-nav .count {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: #5d6273;
+    }
+
+    .intro-nav .arrow {
+      transition: transform 200ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .intro-nav a:hover .arrow { transform: translateX(4px); }
+    }
+
+    .contact { display: flex; flex-direction: column; gap: 8px; }
+
+    .contact-label {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .contact-row {
       display: flex;
-      gap: 8px;
       align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    .tag {
-      border: 1px solid;
+    .contact-mail {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: #0b0e1a;
+      text-decoration-color: rgba(11, 14, 26, 0.35);
+      text-underline-offset: 4px;
+      transition: text-decoration-color 150ms ease;
+    }
+
+    .contact-copy {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: #2f55d9;
+      background: transparent;
+      border: 1px solid #b9c1d8;
       border-radius: 100px;
-      padding: 4px 16px;
+      padding: 3px 12px;
+      cursor: pointer;
+      transition: background-color 150ms ease, transform 140ms var(--ease-out);
+    }
+
+    .contact-copy:active { transform: scale(0.96); }
+
+    @media (hover: hover) and (pointer: fine) {
+      .contact-mail:hover { text-decoration-color: #0b0e1a; }
+      .contact-copy:hover { background: rgba(47, 85, 217, 0.08); }
+    }
+
+    .intro-text:focus-visible { outline-color: #fff; }
+
+    /* ——— RIGHT ——— */
+    .work { padding-top: 48px; }
+
+    .group-title {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 15px;
+      color: #fff;
+      margin-bottom: 16px;
+      scroll-margin-top: 24px;
+    }
+
+    .cards {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ——— CARD ——— */
+    .card {
+      --c: #3f56ec;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: center;
+      background: #f2faff;
+      border-radius: 16px;
+      box-shadow: 0 1px 10px rgba(31, 0, 90, 0.16);
+      padding: 20px;
+      color: inherit;
+      text-decoration: none;
+      transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 28px rgba(31, 0, 90, 0.22);
+      }
+    }
+
+    .card:active { transform: scale(0.99); }
+
+    .card--bustle { --c: #b51cb8; }
+    .card--game { --c: #8f5200; }
+
+    .card-body { padding: 4px 4px 4px 8px; }
+
+    .card-title {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 19px;
+      line-height: 1.3;
+      color: #0b0e1a;
+      text-wrap: balance;
+    }
+
+    .card-meta {
+      font-size: 14px;
+      color: var(--c);
+      margin-top: 6px;
+    }
+
+    .card-outcome {
+      font-size: 16px;
+      line-height: 1.5;
+      color: #2c2f3b;
+      margin-top: 12px;
+    }
+
+    .card-tags {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .card-tags li {
       font-size: 12px;
       line-height: 18px;
-      font-family: var(--font-sans);
-      white-space: nowrap;
-      background: transparent;
+      color: var(--c);
+      border: 1px solid currentColor;
+      border-radius: 100px;
+      padding: 2px 10px;
     }
 
-    .tools-label {
-      font-size: 12px;
-      color: var(--tool-color);
-      font-family: var(--font-sans);
-      white-space: nowrap;
-    }
-
-    .tag--tool {
-      border-color: var(--tool-color);
-      color: var(--tool-color);
-    }
-
-    /* ——— CARD THUMBNAIL ——— */
     .card-thumb {
-      width: 100%;
-      border-radius: 8px;
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
       overflow: hidden;
-      aspect-ratio: 700 / 200;
+      background: #dfe9f5;
     }
 
-    .card-thumb img {
+    .card-thumb img,
+    .card-thumb video {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center;
-      display: block;
-      border-radius: 8px;
     }
 
-    /* ——— COMPUTE CARD COLOURS ——— */
-    .card--compute .card-label { color: var(--blue-accent); }
-    .card--compute .tag { border-color: var(--blue-accent); color: var(--blue-accent); }
+    .card-thumb video {
+      opacity: 0;
+      transition: opacity 240ms var(--ease-out);
+    }
 
-    /* ——— BUSTLE CARD COLOURS ——— */
-    .card--bustle .card-label { color: var(--pink-accent); }
-    .card--bustle .tag { border-color: var(--pink-accent); color: var(--pink-accent); }
+    .card-thumb video.is-playing { opacity: 1; }
+
+    /* Featured card: image on top, larger type */
+    .card--featured {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px 20px 24px;
+    }
+
+    .card--featured .card-thumb { aspect-ratio: 16 / 8; order: -1; }
+    .card--featured .card-title { font-size: 24px; }
+    .card--featured .card-body { padding: 0 8px; }
+    .card--featured .card-outcome { font-size: 17px; max-width: 56ch; }
+
+    /* ——— MOTION & FILM ——— */
+    .film-panel {
+      margin-top: 56px;
+      background: #0b0f1c;
+      color: #c3c9da;
+      border-radius: 16px;
+      padding: 28px 28px 32px;
+      box-shadow: 0 1px 10px rgba(31, 0, 90, 0.16);
+    }
+
+    .film-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px 32px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .film-head h2 {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 24px;
+      line-height: 1.2;
+      color: #f3f5fb;
+      margin-bottom: 8px;
+      scroll-margin-top: 24px;
+    }
+
+    .film-head p {
+      font-size: 16px;
+      max-width: 46ch;
+    }
+
+    .film-all {
+      font-size: 15px;
+      color: #9db3ff;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .film-all .arrow {
+      display: inline-block;
+      transition: transform 200ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .film-all:hover { text-decoration: underline; }
+      .film-all:hover .arrow { transform: translateX(4px); }
+    }
+
+    .film-strip {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 20px 12px;
+    }
+
+    .film-strip li { grid-column: span 2; }
+    .film-strip li.cgi { grid-column: span 3; }
+
+    .film-strip a {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .film-thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        radial-gradient(120% 90% at 30% 20%, #26304d 0%, transparent 60%),
+        linear-gradient(135deg, #1a2036, #0f1322);
+    }
+
+    .film-thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 320ms var(--ease-out), opacity 200ms ease;
+    }
+
+    .film-thumb .play {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      width: 30px;
+      height: 30px;
+      color: #fff;
+      opacity: 0.85;
+      transition: opacity 200ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .film-strip a:hover img { transform: scale(1.04); }
+      .film-strip a:hover .play { opacity: 1; }
+    }
+
+    .film-name {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.35;
+      color: #f3f5fb;
+      margin-top: 10px;
+    }
+
+    .film-kind {
+      display: block;
+      font-size: 13px;
+      color: #8a92a8;
+    }
+
+    .film-panel :focus-visible { outline-color: #9db3ff; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card:hover, .card:active { transform: none; }
+    }
 
     /* ——— RESPONSIVE ——— */
     @media (max-width: 960px) {
       .page {
-        grid-template-columns: 1fr;
-        padding: 28px 28px 60px;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0;
+        padding: 0 20px 64px;
       }
 
       .intro {
         position: static;
         height: auto;
-        padding-bottom: 32px;
+        gap: 28px;
+        padding: 36px 0 40px;
       }
 
       .intro-text { font-size: 22px; }
+      .work { padding-top: 0; }
+      .group-title { color: #0b1a4a; }
+    }
 
-      .cards { padding-top: 0; }
+    @media (max-width: 640px) {
+      .page { padding: 0 16px 48px; }
+
+      .card { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+      .card .card-thumb { order: -1; aspect-ratio: 16 / 8; }
+      .card-body { padding: 0 4px; }
+      .card--featured .card-title { font-size: 20px; }
+      .card-title { font-size: 18px; }
+
+      .film-panel { padding: 22px 16px 24px; }
+      .film-strip { grid-template-columns: 1fr 1fr; }
+      .film-strip li,
+      .film-strip li.cgi { grid-column: span 1; }
+      .film-strip li:first-child { grid-column: span 2; }
     }
   </style>
 </head>
 
 <body>
 
-  <!-- ——— PAGE ——— -->
   <div class="page">
 
-    <!-- LEFT: INTRO -->
-    <aside class="intro">
-      <p class="intro-text">
-        <span class="t-bold-italic">Welcome! </span><span class="t-light">I'm Philipp Dollinger.<br>UX Designer and Visual Strategist.<br></span><span class="t-bold-italic">Versatile</span><span class="t-light">, </span><span class="t-bold-italic">curious</span><span class="t-light"> with a </span><span class="t-bold-italic">critical</span><span class="t-light"> and </span><span class="t-bold-italic">aesthetic</span><span class="t-light"> eye.</span>
-      </p>
-    </aside>
+    <!-- ——— LEFT: INTRO ——— -->
+    <header class="intro">
+      <div>
+        <h1 class="intro-text">I'm Philipp Dollinger, a <strong>UX designer</strong> and <strong>visual
+            strategist</strong>. I turn complex offerings, from cloud infrastructure to games, into products people
+          understand.</h1>
+      </div>
 
-    <!-- RIGHT: CARDS -->
-    <main class="cards">
+      <div class="intro-panel">
+        <!-- Optional: add where you are based and when you are available, e.g. "Based in …, open to …" -->
+        <p class="intro-sub">Product design, information architecture, 3D and motion. Versatile and curious, with a
+          critical and aesthetic eye.</p>
 
-      <!-- COMPUTE CARD -->
-      <a href="redesign-compute.html" class="card card--compute">
-        <div class="card-meta">
-          <div class="card-header">
-            <p class="card-label">Case Study</p>
-            <h2 class="card-title">Product Page Redesign for a Cloud Computing Service</h2>
-          </div>
-          <div class="tag-row">
-            <span class="tag">Product Design</span>
-            <span class="tag">Graphic Design</span>
-            <span class="tag">Animation</span>
-          </div>
-          <div class="tag-row">
-            <span class="tools-label">Tools used</span>
-            <span class="tag tag--tool">Figma</span>
-            <span class="tag tag--tool">Blender</span>
-            <span class="tag tag--tool">Claude</span>
-          </div>
-        </div>
-        <div class="card-thumb">
-          <img src="assets/overview/thumb-compute.jpeg" alt="3D animation preview – cloud computing case study">
-        </div>
-      </a>
+      <nav class="intro-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#work-title">Case studies <span class="count">4</span><span class="arrow" aria-hidden="true">&#x2193;</span></a></li>
+          <li><a href="#film-title">Motion &amp; Film <span class="count">5</span><span class="arrow" aria-hidden="true">&#x2193;</span></a></li>
+        </ul>
+      </nav>
 
-      <!-- BUSTLE CARD -->
-      <a href="bust-a-bustle.html" class="card card--bustle">
-        <div class="card-meta">
-          <div class="card-header">
-            <p class="card-label">Case Study</p>
-            <h2 class="card-title">App Concept: Bust–a–bustle</h2>
-          </div>
-          <div class="tag-row">
-            <span class="tag">Product Design</span>
-            <span class="tag">Graphic Design</span>
-            <span class="tag">Conceptualization</span>
-          </div>
-          <div class="tag-row">
-            <span class="tools-label">Tools used</span>
-            <span class="tag tag--tool">Figma</span>
-            <span class="tag tag--tool">Adobe Photoshop</span>
-          </div>
+      <div class="contact" id="contact">
+        <p class="contact-label">Get in touch</p>
+        <div class="contact-row">
+          <a class="contact-mail" href="mailto:philipp.dollinger@protonmail.com">philipp.dollinger@protonmail.com</a>
+          <button class="contact-copy" type="button" id="copy-mail" data-mail="philipp.dollinger@protonmail.com">Copy</button>
         </div>
-        <div class="card-thumb">
-          <img src="assets/overview/thumb-bustle.jpg" alt="App concept: Bust-a-bustle – persona screens">
-        </div>
-      </a>
+        <!-- Optional, same row: <a class="contact-mail" href="https://www.linkedin.com/in/…">LinkedIn</a> · <a class="contact-mail" href="cv.pdf">CV</a> -->
+        <span class="visually-hidden" id="copy-status" role="status" aria-live="polite"></span>
+      </div>
+      </div>
+    </header>
 
-            <!-- TABLE CARD -->
-      <a href="pricing-table.html" class="card card--compute">
-        <div class="card-meta">
-          <div class="card-header">
-            <p class="card-label">Case Study</p>
-            <h2 class="card-title">Domain Pricing Table Redesign for a Cloud&nbspComputing&nbspService</h2>
+    <!-- ——— RIGHT: WORK ——— -->
+    <main class="work">
+
+      <h2 class="group-title" id="work-title">Case studies</h2>
+      <ul class="cards">
+
+        <li>
+          <a href="redesign-compute.html" class="card card--featured">
+            <div class="card-body">
+              <h3 class="card-title">IaaS Product Page: From Feature List to Customer Story</h3>
+              <p class="card-meta">Case study · Cloud provider · Solo, 5 weeks</p>
+              <p class="card-outcome">A benefit-first product page with about 80&nbsp;% less text, built around
+                customer personas. The persona tab module is live.</p>
+              <ul class="card-tags">
+                <li>Product Design</li>
+                <li>Graphic Design</li>
+                <li>Animation</li>
+              </ul>
+            </div>
+            <div class="card-thumb">
+              <img src="assets/overview/thumb-compute.jpeg" alt="">
+              <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+                <source src="assets/3d-anim.mp4" type="video/mp4">
+              </video>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="pricing-table.html" class="card">
+            <div class="card-body">
+              <h3 class="card-title">Domain Pricing Table: Making the First-Year Price Findable</h3>
+              <p class="card-meta">Case study · Cloud provider · Implemented</p>
+              <p class="card-outcome">Eight columns cut to three, plus search and filters for hundreds of
+                TLDs on mobile.</p>
+              <ul class="card-tags">
+                <li>Product Design</li>
+                <li>Information Architecture</li>
+                <li>Usability</li>
+              </ul>
+            </div>
+            <div class="card-thumb">
+              <img src="assets/overview/thumb_tables.jpeg" alt="" loading="lazy">
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="bust-a-bustle.html" class="card card--bustle">
+            <div class="card-body">
+              <h3 class="card-title">Bust-a-bustle: Social Media You Have to Walk To</h3>
+              <p class="card-meta">App concept · Team of 3 · University</p>
+              <p class="card-outcome">A location-based social app with its own pixel design language, refined
+                through user testing.</p>
+              <ul class="card-tags">
+                <li>Product Design</li>
+                <li>Graphic Design</li>
+                <li>Conceptualization</li>
+              </ul>
+            </div>
+            <div class="card-thumb">
+              <img src="assets/overview/thumb-bustle.jpg" alt="" loading="lazy">
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="game-eiltm.html" class="card card--game">
+            <div class="card-body">
+              <h3 class="card-title">Earth Is Louder Than Machines</h3>
+              <p class="card-meta">Game · Installation &amp; web game · In development</p>
+              <p class="card-outcome">An artistic game played as a geomantic divination: draw marks in the sand,
+                count them, receive an answer.</p>
+              <ul class="card-tags">
+                <li>Game Design</li>
+                <li>UX &amp; Interface</li>
+                <li>3D &amp; Animation</li>
+              </ul>
+            </div>
+            <div class="card-thumb">
+              <img src="assets/eiltm_water-level.jpg" alt="" loading="lazy">
+              <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+                <source src="assets/eiltm_water_Level-demo.mp4" type="video/mp4">
+                <source src="assets/eiltm_water_Level-demo.mov" type="video/quicktime">
+              </video>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <!-- ——— MOTION & FILM ——— -->
+      <section class="film-panel" aria-labelledby="film-title">
+        <div class="film-head">
+          <div>
+            <h2 id="film-title">Motion &amp; Film</h2>
+            <p>Music videos and independent CGI films. Concept, 3D, animation and edit.</p>
           </div>
-          <div class="tag-row">
-            <span class="tag">Product Design</span>
-            <span class="tag">Information Architecture</span>
-            <span class="tag">Usability</span>
-          </div>
-          <div class="tag-row">
-            <span class="tools-label">Tools used</span>
-            <span class="tag tag--tool">Figma</span>
-          </div>
+          <a class="film-all" href="film.html">Watch all films <span class="arrow" aria-hidden="true">&#x2192;</span></a>
         </div>
-        <div class="card-thumb">
-          <img src="assets/overview/thumb_tables.jpeg" alt="Table filter with the table blurred in the background">
-        </div>
-      </a>
+
+        <!-- Titles, years and links mirror film.html. Poster: put your own still at assets/film/<id>-poster.jpg
+             (16:9, ~1280px wide). Until it exists, the YouTube thumbnail is used instead. -->
+        <ul class="film-strip">
+          <li>
+            <a href="film.html#mv-1">
+              <div class="film-thumb">
+                <img src="assets/film/mv-01-poster.jpg" data-yt="UhU1u2DeRP0" alt="" loading="lazy">
+                <svg class="play" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="rgba(0,0,0,.35)" stroke="currentColor" stroke-width="1.2"/><path d="M12 9.5l9 5.5-9 5.5z" fill="currentColor"/></svg>
+              </div>
+              <span class="film-name">AV FREYA – Comfort Zone</span>
+              <span class="film-kind">Music video · 2026</span>
+            </a>
+          </li>
+          <li>
+            <a href="film.html#mv-2">
+              <div class="film-thumb">
+                <img src="assets/film/mv-02-poster.jpg" data-yt="JXIxacaTvtI" alt="" loading="lazy">
+                <svg class="play" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="rgba(0,0,0,.35)" stroke="currentColor" stroke-width="1.2"/><path d="M12 9.5l9 5.5-9 5.5z" fill="currentColor"/></svg>
+              </div>
+              <span class="film-name">AV FREYA – Sketch III</span>
+              <span class="film-kind">Music video · 2026</span>
+            </a>
+          </li>
+          <li>
+            <a href="film.html#mv-3">
+              <div class="film-thumb">
+                <img src="assets/film/mv-03-poster.jpg" data-yt="EjQC35GgNcA" alt="" loading="lazy">
+                <svg class="play" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="rgba(0,0,0,.35)" stroke="currentColor" stroke-width="1.2"/><path d="M12 9.5l9 5.5-9 5.5z" fill="currentColor"/></svg>
+              </div>
+              <span class="film-name">vega vi – Afternoon Daze</span>
+              <span class="film-kind">Music video · 2022</span>
+            </a>
+          </li>
+          <li class="cgi">
+            <a href="film.html#cgi-1">
+              <div class="film-thumb">
+                <img src="assets/film/cgi-01-poster.jpg" data-yt="nduHrapijxY" alt="" loading="lazy">
+                <svg class="play" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="rgba(0,0,0,.35)" stroke="currentColor" stroke-width="1.2"/><path d="M12 9.5l9 5.5-9 5.5z" fill="currentColor"/></svg>
+              </div>
+              <span class="film-name">Nidus</span>
+              <span class="film-kind">CGI animation · 2024</span>
+            </a>
+          </li>
+          <li class="cgi">
+            <a href="film.html#cgi-2">
+              <div class="film-thumb">
+                <img src="assets/film/cgi-02-poster.jpg" data-yt="jEv_4JwTPJc" alt="" loading="lazy">
+                <svg class="play" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="rgba(0,0,0,.35)" stroke="currentColor" stroke-width="1.2"/><path d="M12 9.5l9 5.5-9 5.5z" fill="currentColor"/></svg>
+              </div>
+              <span class="film-name">Mycosis</span>
+              <span class="film-kind">CGI animation / visualizer · 2022</span>
+            </a>
+          </li>
+        </ul>
+      </section>
 
     </main>
   </div>
 
+  <script>
+    // ——— COPY E-MAIL ———
+    const copyBtn = document.getElementById('copy-mail');
+    const copyStatus = document.getElementById('copy-status');
+    let copyTimer;
+
+    copyBtn.addEventListener('click', async () => {
+      const mail = copyBtn.dataset.mail;
+      try {
+        await navigator.clipboard.writeText(mail);
+      } catch (e) {
+        window.location.href = 'mailto:' + mail; // clipboard blocked: open the mail client instead
+        return;
+      }
+      copyBtn.textContent = 'Copied';
+      copyStatus.textContent = 'E-mail address copied to clipboard';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        copyBtn.textContent = 'Copy';
+        copyStatus.textContent = '';
+      }, 2000);
+    });
+
+    // ——— CARD PREVIEWS: the thumbnail plays a short loop on hover or keyboard focus ———
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    document.querySelectorAll('.card').forEach(card => {
+      const video = card.querySelector('.card-thumb video');
+      if (!video) return;
+      if (reduceMotion) { video.remove(); return; }
+
+      video.addEventListener('playing', () => video.classList.add('is-playing'));
+      const start = () => video.play().catch(() => {});
+      const stop = () => { video.pause(); video.classList.remove('is-playing'); };
+
+      if (canHover) {
+        card.addEventListener('pointerenter', start);
+        card.addEventListener('pointerleave', stop);
+      }
+      card.addEventListener('focus', start);
+      card.addEventListener('blur', stop);
+    });
+
+    // ——— POSTERS: own still first, then the YouTube thumbnail, then the placeholder gradient ———
+    document.querySelectorAll('.film-thumb img, .card-thumb img').forEach(img => {
+      const yt = img.dataset.yt;
+      const fallbacks = yt
+        ? [`https://i.ytimg.com/vi/${yt}/maxresdefault.jpg`, `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`]
+        : [];
+      const next = () => {
+        const url = fallbacks.shift();
+        if (url) img.src = url; else img.style.opacity = '0';
+      };
+      img.addEventListener('error', next);
+      // YouTube answers a missing maxres image with a tiny 120px placeholder instead of an error
+      img.addEventListener('load', () => {
+        if (img.src.includes('ytimg.com') && img.naturalWidth <= 120) next();
+      });
+      if (img.complete && img.naturalWidth === 0) next();
+    });
+  </script>
 
 </body>
 </html>
