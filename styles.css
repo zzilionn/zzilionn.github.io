@@ -437,6 +437,9 @@ a {
 
 .media--framed img { border-radius: 4px; background: none; }
 
+/* transparent PNGs: show the page background instead of the dark media fill */
+.media--bare img { background: none; }
+
 .media figcaption {
   font-size: 15px;
   line-height: 1.5;
@@ -756,6 +759,7 @@ a {
   max-height: 86vh;
   border-radius: var(--radius-s);
   object-fit: contain;
+  background: var(--bg); /* transparent images stay readable on the dark backdrop */
 }
 
 .lightbox-close {
